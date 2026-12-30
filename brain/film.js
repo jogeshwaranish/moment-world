@@ -61,7 +61,7 @@ function score(s, at, subs, blocks, { aspect = 1.6, fixed, most = -Infinity } = 
   const eye = subs.reduce((n, x) => n + x.at[1], 0) / subs.length;
   bad += Math.max(0, far - 3.2) * 0.07 + Math.max(0, at[1] - eye - 0.55) * 0.12 + Math.abs(at[1] - eye - 0.12) * 0.07;
   let plus = 0;
-  if (s.vistas?.length) { const yaw = deg(Math.atan2(-f[0], -f[2])); for (const v of s.vistas) plus = Math.max(plus, v.weight * Math.min(1, share(yaw, wide, v) / 0.36) * clamp((deg(Math.asin(f[1])) + view / 2) / (v.high ?? 7), 0.15, 1)); } // with the horizon in the picture
+  if (s.vistas?.length) { const yaw = deg(Math.atan2(-f[0], -f[2])); for (const v of s.vistas) plus = Math.max(plus, v.weight * Math.min(1, share(yaw, wide, v) / (v.star ? 0.65 * Math.min(1, (2 * v.half) / wide) : 0.36)) * clamp((deg(Math.asin(f[1])) + view / 2) / (v.high ?? 7), 0.15, 1)); } // with the horizon in the picture
   const sum = (see) => { let good = 0, worst = 1; each.forEach(({ x, turn, big }, i) => { good += see[i] * turn * big * x.weight; if (x.face && !x.extra) worst = Math.min(worst, see[i] * turn); }); return (whole ? good / whole + worst * 0.45 : 0) + plus - bad; };
   if (sum(each.map(() => 1)) <= most) return null;
   // Then what can really be seen, and whether something big is right before the lens.
@@ -89,19 +89,24 @@ function search(s, subs, blocks, { near = [1.5, 1.9, 2.4, 2.9, 3.5, 4.2, 5.1], h
 const orbit = (at, look, a, k = 1, up = 0) => { const d = sub(at, look), c = Math.cos(rad(a)), t = Math.sin(rad(a)); return [look[0] + (d[0] * c + d[2] * t) * k, look[1] + d[1] * k + up, look[2] + (-d[0] * t + d[2] * c) * k]; };
 
 // The views worth showing, each as a direction and how wide it is. What the AI
-// named, or what someone is looking at, has to be in the picture.
+// named, or what someone is looking at, has to be in the picture. Fireworks that the
+// moment is about (a `star`) matter more than a face: whoever watches them alone is
+// seen over the shoulder, and from close by in the opening.
 const watching = (s, p) => (s.eyes.get(p) ?? []).some((t) => Array.isArray(t) || (t && (isScenery(t) || s.aloft.has(t)) && t.kind !== 'fire'));
 function views(s, cam) {
   if (s.inside) return [];
   const named = list(cam.shows).filter((w) => typeof w === 'string').map((w) => find(w, s.parts)).filter(Boolean), eyes = [...s.eyes.values()].flat(), half = { peaks: 66, hills: 66, water: 62, city: 44, trees: 40, fireworks: 26 }, out = [];
+  const star = (p) => p.kind === 'fireworks' && (named.includes(p) || eyes.includes(p)) && { star: true, weight: named.includes(p) || !named.length ? 2.2 : 1.35 };
   for (const p of s.parts) {
     if (s.aloft.has(p)) { out.push({ yaw: deg(Math.atan2(-p.at[0], -p.at[2])), half: 16, high: 20, weight: named.includes(p) || eyes.includes(p) ? 1.3 : 0.2 }); continue; }
     if (!half[p.kind] || p.added || (p.kind === 'trees' && !named.includes(p))) continue;
     const around = /around|everywhere/.test(p.where ?? '') && p.kind !== 'water', t = s.far(p); if (!t || (p.kind === 'water' && s.sea?.aboard)) continue;
-    out.push({ yaw: deg(Math.atan2(-t[0], -t[2])), half: around ? 180 : half[p.kind], high: p.kind === 'fireworks' ? 21 : p.kind === 'peaks' ? 15 : p.kind === 'city' ? 11 : 7, weight: named.includes(p) || eyes.includes(p) ? (p.kind === 'fireworks' ? 1.35 : 1.2) : around ? 0 : 0.3 });
+    out.push({ yaw: deg(Math.atan2(-t[0], -t[2])), half: around ? 180 : half[p.kind], high: p.kind === 'fireworks' ? 21 : p.kind === 'peaks' ? 15 : p.kind === 'city' ? 11 : 7, weight: named.includes(p) || eyes.includes(p) ? 1.2 : around ? 0 : 0.3, ...star(p) });
   }
   if (eyes.some(Array.isArray)) out.push({ yaw: 0, half: 55, weight: 1.1 });
   if (['sunset', 'sunrise'].includes(s.m.light.time)) out.push({ yaw: s.m.light.time === 'sunset' ? (s.m.light.sunAngle ?? 25) : -(s.m.light.sunAngle ?? 25), half: 30, weight: 0.4 });
+  // Whoever watches fireworks over a lake came for the fireworks: the lake alone won't do.
+  if (out.some((v) => v.star)) for (const v of out) if (!v.star) v.weight *= 0.4;
   return out;
 }
 

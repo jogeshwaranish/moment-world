@@ -57,10 +57,11 @@ Each part is a person, an animal, a place, a ready-made thing, or something the 
 ```json
 "expect": [
   { "part": "the truck", "kind": "pickup" },
-  { "part": "me", "on": "the truck", "above": 0.3 }
+  { "part": "me", "on": "the truck", "above": 0.3 },
+  { "part": "the fireworks", "shown": true }
 ]
 ```
 
-`kind` is what the part must become, `on` is what it must be on, and `above` and `below` are heights in metres. A world with `expect` is laid out as on the website, where shapes the AI built clumsily are swapped for ready-made things.
+`kind` is what the part must become, `on` is what it must be on, and `above` and `below` are heights in metres. `shown` means the opening picture must show it. A world with `expect` is laid out as on the website, where shapes the AI built clumsily are swapped for ready-made things.
 
 `tools/look.mjs` draws only finished worlds, such as the ones in `web/examples/`, not test worlds.

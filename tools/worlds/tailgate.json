@@ -1,0 +1,259 @@
+{
+ "title": "Fireworks from the back of Dad's truck",
+ "feeling": "warm, bright, safe",
+ "invented": [
+  "how you look",
+  "a dark blue pickup facing the lake",
+  "Dad sitting on the tailgate with you",
+  "a blanket, cooler and lemonade",
+  "a sparkler in your hand",
+  "a teddy bear for your sister",
+  "pines and low hills across the water",
+  "fireflies in the grass"
+ ],
+ "place": "outside",
+ "plan": "Dad sits on the tailgate of the pickup with me and my little sister beside him in the truck bed, all three facing the lake. The fireworks burst over the water and everyone looks up at them.",
+ "light": {
+  "time": "night"
+ },
+ "weather": {
+  "kind": "fireflies"
+ },
+ "music": {
+  "mood": "awe",
+  "key": "G",
+  "tempo": 70,
+  "lead": "bells"
+ },
+ "sounds": [
+  {
+   "name": "crickets",
+   "loud": 0.5
+  },
+  {
+   "name": "wind",
+   "loud": 0.2
+  }
+ ],
+ "camera": {
+  "shows": [
+   "me",
+   "my sister",
+   "Dad",
+   "fireworks",
+   "lake"
+  ]
+ },
+ "parts": [
+  {
+   "name": "grass",
+   "kind": "ground",
+   "color": "#243a2c",
+   "color2": "#1d3026"
+  },
+  {
+   "name": "lake",
+   "kind": "water",
+   "where": "ahead",
+   "color": "#1c3350"
+  },
+  {
+   "name": "far hills",
+   "kind": "hills",
+   "where": "ahead, beyond the lake",
+   "color": "#16263a"
+  },
+  {
+   "name": "pines",
+   "kind": "trees",
+   "style": "pine",
+   "where": "on the left and right",
+   "color": "#12251f",
+   "count": 8
+  },
+  {
+   "name": "fireworks",
+   "kind": "fireworks",
+   "where": "in the sky, over the lake",
+   "colors": [
+    "#ff5a5a",
+    "#ffd34d",
+    "#4fb7ff",
+    "#f0f0f0",
+    "#ff8ad1"
+   ]
+  },
+  {
+   "name": "the pickup",
+   "kind": "pickup",
+   "where": "on the grass, facing the lake",
+   "color": "#2f4f6a"
+  },
+  {
+   "name": "blanket",
+   "kind": "blanket",
+   "where": "in the back of the truck",
+   "color": "#b5473c"
+  },
+  {
+   "name": "cooler",
+   "kind": "cooler",
+   "where": "in the back of the truck, behind Dad",
+   "color": "#d9d4c4"
+  },
+  {
+   "name": "lemonade bottle",
+   "kind": "bottle",
+   "where": "on the cooler",
+   "color": "#e8c84a"
+  },
+  {
+   "name": "cups",
+   "kind": "cup",
+   "where": "on the cooler, next to the lemonade bottle",
+   "color": "#e8e2d2"
+  },
+  {
+   "name": "Dad",
+   "kind": "person",
+   "age": 41,
+   "pose": "sit-chair",
+   "where": "on the tailgate",
+   "lookAt": [
+    "fireworks",
+    "my sister"
+   ],
+   "holds": "can",
+   "looks": {
+    "skin": "#c98f66",
+    "hair": "short",
+    "hairColor": "#3a2a1e",
+    "beard": "short",
+    "mood": "smile"
+   },
+   "top": {
+    "style": "shirt",
+    "color": "#4f6f8a",
+    "trim": "#e6dcc2"
+   },
+   "bottom": {
+    "style": "pants",
+    "color": "#4a4a52"
+   },
+   "shoes": {
+    "style": "shoes",
+    "color": "#3d2f28"
+   },
+   "height": 1
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "age": 11,
+   "pose": "sit-back",
+   "where": "in the back of the truck, next to Dad",
+   "lookAt": "fireworks",
+   "holds": "sparkler",
+   "looks": {
+    "skin": "#cf9870",
+    "hair": "short",
+    "hairColor": "#4a3320",
+    "mood": "smile"
+   },
+   "top": {
+    "style": "tee",
+    "color": "#3f6fa0",
+    "trim": "#e8e2d2"
+   },
+   "bottom": {
+    "style": "shorts",
+    "color": "#5a5148"
+   },
+   "shoes": {
+    "style": "shoes",
+    "color": "#b5483a"
+   },
+   "height": 0.845
+  },
+  {
+   "name": "my sister",
+   "kind": "person",
+   "age": 6,
+   "pose": "sit-back",
+   "where": "in the back of the truck, next to me",
+   "lookAt": "fireworks",
+   "holds": "teddy bear",
+   "looks": {
+    "skin": "#cf9870",
+    "hair": "ponytail",
+    "hairColor": "#4a3320",
+    "mood": "laugh"
+   },
+   "top": {
+    "style": "dress",
+    "color": "#e0705a",
+    "trim": "#f1e3c6"
+   },
+   "bottom": {
+    "style": "shorts",
+    "color": "#e0705a"
+   },
+   "shoes": {
+    "style": "shoes",
+    "color": "#e8e2d2"
+   },
+   "height": 0.68
+  }
+ ],
+ "shots": [
+  {
+   "how": "wide",
+   "words": "Sitting in the back of my dad's pickup truck",
+   "seconds": 6
+  },
+  {
+   "of": "my sister",
+   "how": "close",
+   "words": "with my little sister,",
+   "seconds": 5
+  },
+  {
+   "of": [
+    "me",
+    "Dad"
+   ],
+   "how": "close",
+   "words": "watching fireworks over the lake",
+   "seconds": 5.5
+  },
+  {
+   "how": "wide",
+   "words": "on the Fourth of July.",
+   "seconds": 8
+  }
+ ],
+ "expect": [
+  {
+   "part": "fireworks",
+   "kind": "fireworks",
+   "above": 10,
+   "shown": true
+  },
+  {
+   "part": "me",
+   "on": "the pickup",
+   "above": 0.3
+  },
+  {
+   "part": "my sister",
+   "on": "the pickup",
+   "above": 0.3
+  },
+  {
+   "part": "Dad",
+   "on": "the pickup",
+   "above": 0.3
+  }
+ ]
+}

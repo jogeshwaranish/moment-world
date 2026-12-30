@@ -23,7 +23,8 @@
   {
    "part": "the fireworks",
    "kind": "fireworks",
-   "above": 10
+   "above": 10,
+   "shown": true
   },
   {
    "part": "me",
