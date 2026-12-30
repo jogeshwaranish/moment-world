@@ -1,0 +1,98 @@
+{
+ "title": "Two in the morning",
+ "feeling": "lonely",
+ "light": {
+  "time": "night"
+ },
+ "music": {
+  "mood": "lonely"
+ },
+ "camera": {
+  "shows": [
+   "me"
+  ]
+ },
+ "parts": [
+  {
+   "name": "my room",
+   "kind": "room",
+   "wall": "#3f4a63",
+   "floor": "#5f4636",
+   "windows": 1
+  },
+  {
+   "name": "city lights",
+   "kind": "city",
+   "where": "outside the window"
+  },
+  {
+   "name": "bed",
+   "kind": "bed",
+   "where": "in the corner"
+  },
+  {
+   "name": "desk",
+   "kind": "desk",
+   "where": "by the window"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "sit",
+   "where": "at the desk",
+   "lookAt": "laptop"
+  },
+  {
+   "name": "laptop",
+   "kind": "laptop",
+   "where": "on the desk in front of me"
+  },
+  {
+   "name": "coffee",
+   "kind": "cup",
+   "where": "on the desk"
+  },
+  {
+   "name": "books",
+   "kind": "books",
+   "where": "on the desk"
+  },
+  {
+   "name": "guitar",
+   "kind": "guitar",
+   "where": "leaning against the bed"
+  },
+  {
+   "name": "posters",
+   "kind": "poster",
+   "count": 2,
+   "where": "on the wall"
+  },
+  {
+   "name": "my cat",
+   "kind": "furry",
+   "balls": [
+    [
+     0,
+     0.12,
+     0,
+     0.18,
+     0.1,
+     0.12
+    ],
+    [
+     0.2,
+     0.17,
+     0,
+     0.08,
+     0.08,
+     0.08
+    ]
+   ],
+   "color": "#d98a3a",
+   "where": "on the bed"
+  }
+ ],
+ "shots": []
+}

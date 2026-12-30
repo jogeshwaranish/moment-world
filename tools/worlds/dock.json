@@ -1,0 +1,77 @@
+{
+ "title": "The dock",
+ "feeling": "patient",
+ "light": {
+  "time": "sunrise"
+ },
+ "music": {
+  "mood": "calm"
+ },
+ "camera": {
+  "shows": [
+   "me",
+   "Grandpa"
+  ]
+ },
+ "parts": [
+  {
+   "name": "the lake",
+   "kind": "water",
+   "where": "all around"
+  },
+  {
+   "name": "dock",
+   "kind": "dock"
+  },
+  {
+   "name": "far hills",
+   "kind": "hills",
+   "where": "ahead"
+  },
+  {
+   "name": "Grandpa",
+   "kind": "person",
+   "pose": "sit",
+   "where": "on the edge of the dock",
+   "holds": "fishing rod",
+   "lookAt": [
+    "the lake",
+    "me"
+   ],
+   "looks": {
+    "skin": "#d9a583",
+    "hair": "short",
+    "hairColor": "#b9b4b2",
+    "hat": "cap"
+   }
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "age": 7,
+   "pose": "sit",
+   "where": "on the edge of the dock next to Grandpa",
+   "lookAt": [
+    "Grandpa",
+    "the lake"
+   ]
+  },
+  {
+   "name": "bucket",
+   "kind": "cooler",
+   "where": "on the dock behind Grandpa"
+  },
+  {
+   "name": "lantern",
+   "kind": "lantern",
+   "where": "on the dock next to me"
+  },
+  {
+   "name": "rowing boat",
+   "kind": "boat",
+   "where": "on the lake"
+  }
+ ],
+ "shots": []
+}

@@ -1,0 +1,95 @@
+{
+ "title": "Campfire",
+ "feeling": "free",
+ "light": {
+  "time": "night"
+ },
+ "music": {
+  "mood": "calm"
+ },
+ "camera": {
+  "shows": [
+   "everyone",
+   "fire"
+  ]
+ },
+ "parts": [
+  {
+   "name": "forest floor",
+   "kind": "ground",
+   "color": "#4f5f3e"
+  },
+  {
+   "name": "pines",
+   "kind": "trees",
+   "style": "pine",
+   "where": "all around"
+  },
+  {
+   "name": "mountains",
+   "kind": "peaks",
+   "where": "far away"
+  },
+  {
+   "name": "fire",
+   "kind": "fire",
+   "where": "in the middle"
+  },
+  {
+   "name": "log",
+   "kind": "log",
+   "where": "by the fire"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "sit",
+   "where": "on the log",
+   "holds": "cup",
+   "lookAt": "the fire",
+   "looks": {
+    "skin": "#84502f",
+    "hair": "curly",
+    "hairColor": "#17110f"
+   }
+  },
+  {
+   "name": "Ana",
+   "kind": "person",
+   "pose": "sit",
+   "where": "on the log next to me",
+   "lookAt": "me",
+   "holds": "guitar",
+   "looks": {
+    "skin": "#c68e62",
+    "hair": "long",
+    "hairColor": "#3a2418"
+   }
+  },
+  {
+   "name": "Ben",
+   "kind": "person",
+   "pose": "sit-cross",
+   "where": "on the ground by the fire",
+   "lookAt": "Ana",
+   "looks": {
+    "skin": "#f1d3bd",
+    "hair": "short",
+    "hairColor": "#d3a860"
+   }
+  },
+  {
+   "name": "tent",
+   "kind": "tent",
+   "color": "#d98a3a",
+   "where": "behind the log"
+  },
+  {
+   "name": "backpack",
+   "kind": "backpack",
+   "where": "next to the log"
+  }
+ ],
+ "shots": []
+}

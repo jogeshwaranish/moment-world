@@ -1,0 +1,99 @@
+{
+ "title": "First day",
+ "feeling": "nervous",
+ "light": {
+  "time": "day"
+ },
+ "music": {
+  "mood": "tense"
+ },
+ "camera": {
+  "shows": [
+   "me",
+   "teacher"
+  ]
+ },
+ "parts": [
+  {
+   "name": "classroom",
+   "kind": "room",
+   "wall": "#e6dcc0",
+   "floor": "#a98a62",
+   "wide": 8,
+   "deep": 7,
+   "windows": [
+    "left",
+    "left"
+   ]
+  },
+  {
+   "name": "blackboard",
+   "kind": "blackboard",
+   "where": "on the back wall"
+  },
+  {
+   "name": "teacher's desk",
+   "kind": "desk",
+   "where": "near the back wall"
+  },
+  {
+   "name": "teacher",
+   "kind": "person",
+   "pose": "point",
+   "where": "in front of the blackboard",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#653a22",
+    "hair": "bun",
+    "hairColor": "#17110f",
+    "glasses": true
+   },
+   "top": {
+    "style": "dress",
+    "color": "#2f6f5f"
+   }
+  },
+  {
+   "name": "desks",
+   "kind": "table",
+   "count": 4,
+   "wide": 0.9,
+   "deep": 0.55,
+   "high": 0.7,
+   "facing": "blackboard"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "age": 6,
+   "pose": "sit",
+   "where": "at the first desk",
+   "lookAt": "teacher"
+  },
+  {
+   "name": "a girl with braids",
+   "kind": "person",
+   "age": 6,
+   "pose": "sit",
+   "where": "at desks 2",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#84502f",
+    "hair": "ponytail",
+    "hairColor": "#17110f"
+   }
+  },
+  {
+   "name": "clock",
+   "kind": "clock",
+   "where": "on the back wall"
+  },
+  {
+   "name": "backpack",
+   "kind": "backpack",
+   "where": "on the floor next to me"
+  }
+ ],
+ "shots": []
+}

@@ -1,0 +1,35 @@
+{
+ "title": "Waiting for the fish with Grandpa",
+ "feeling": "quiet, sleepy, safe",
+ "invented": ["how you look", "a lake with pines", "sitting on the edge of the dock", "cocoa in a red mug", "Grandpa's beard, cap and green sweater", "a lantern still lit", "a rowing boat"],
+ "place": "outside",
+ "plan": "Grandpa and I sit side by side on the edge of the dock with our feet over the water. Grandpa holds the rod and watches the lake; I hold my cocoa and look up at Grandpa.",
+ "light": {"time": "sunrise"},
+ "weather": {"kind": "mist"},
+ "music": {"mood": "calm", "key": "D", "tempo": 58, "lead": "guitar"},
+ "sounds": [{"name": "birds", "loud": 0.35}, {"name": "stream", "loud": 0.2}],
+ "camera": {"shows": ["me", "Grandpa", "lake"]},
+ "parts": [
+  {"name": "lake", "kind": "water", "where": "all around", "color": "#4f7f95"},
+  {"name": "far hills", "kind": "hills", "where": "ahead", "color": "#5f7f86"},
+  {"name": "pines on the shore", "kind": "trees", "style": "pine", "where": "behind", "color": "#2c5748"},
+  {"name": "dock", "kind": "dock", "color": "#a98663"},
+  {"name": "Grandpa", "kind": "person", "age": 68, "pose": "sit-chair", "where": "on the edge of the dock", "lookAt": ["lake", "me"], "holds": "fishing rod", "looks": {"skin": "#c98f66", "hair": "short", "hairColor": "#e4e0da", "beard": "full", "mood": "smile", "hat": "cap", "hatColor": "#7a4b3a"}, "top": {"style": "sweater", "color": "#4f7a5b", "trim": "#e6dcc2"}, "bottom": {"style": "pants", "color": "#5a5148"}, "shoes": {"style": "shoes", "color": "#3d2f28"}},
+  {"name": "me", "kind": "person", "isUser": true, "age": 8, "pose": "sit-chair", "where": "on the edge of the dock, next to Grandpa", "lookAt": ["Grandpa", "lake"], "holds": "cup", "looks": {"skin": "#cf9870", "hair": "wavy", "hairColor": "#3a2418", "mood": "smile", "hat": "beanie", "hatColor": "#d9573f"}, "top": {"style": "jacket", "color": "#e0a43a", "trim": "#f1e3c6"}, "bottom": {"style": "pants", "color": "#3f5876"}, "shoes": {"style": "shoes", "color": "#b5483a"}},
+  {"name": "lantern", "kind": "lantern", "where": "on the dock, next to Grandpa", "color": "#3b4a4d"},
+  {"name": "tackle box", "where": "on the dock, behind Grandpa", "parts": [
+   {"shape": "box", "size": [0.24, 0.2, 0.42], "at": [0, 0.1, 0], "color": "#3f7f86"},
+   {"shape": "box", "size": [0.25, 0.05, 0.43], "at": [0, 0.22, 0], "color": "#2f656b"},
+   {"shape": "limb", "from": [0, 0.265, -0.08], "to": [0, 0.265, 0.08], "thick": 0.014, "color": "#e8e2d2"}
+  ]},
+  {"name": "blanket", "kind": "blanket", "where": "on the dock, behind me", "color": "#b5473c"},
+  {"name": "rowing boat", "kind": "boat", "where": "on the lake", "color": "#c7563f"},
+  {"name": "early birds", "kind": "birds", "where": "ahead", "color": "#4a4a58"}
+ ],
+ "shots": [
+  {"how": "wide", "words": "Early morning on the dock.", "seconds": 6},
+  {"of": "Grandpa", "how": "close", "words": "Me and Grandpa,", "seconds": 5.5},
+  {"of": "me", "how": "close", "words": "when I was about eight,", "seconds": 5},
+  {"how": "wide", "words": "waiting for the fish to bite.", "seconds": 8}
+ ]
+}

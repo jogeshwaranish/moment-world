@@ -1,0 +1,62 @@
+{
+ "title": "Night drive",
+ "feeling": "close",
+ "light": {
+  "time": "night"
+ },
+ "music": {
+  "mood": "wistful"
+ },
+ "place": "inside the car",
+ "camera": {
+  "shows": [
+   "me",
+   "my sister"
+  ]
+ },
+ "parts": [
+  {
+   "name": "road",
+   "kind": "road"
+  },
+  {
+   "name": "our old car",
+   "kind": "car",
+   "color": "#c8323a",
+   "where": "on the road"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "drive",
+   "where": "in the car",
+   "lookAt": "ahead"
+  },
+  {
+   "name": "my sister",
+   "kind": "person",
+   "pose": "sit",
+   "where": "in the car next to me",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#e0b08c",
+    "hair": "ponytail",
+    "hairColor": "#6b4326",
+    "mood": "laugh"
+   }
+  },
+  {
+   "name": "city",
+   "kind": "city",
+   "where": "ahead"
+  },
+  {
+   "name": "street lamps",
+   "kind": "street lamp",
+   "count": 3,
+   "where": "along the road"
+  }
+ ],
+ "shots": []
+}

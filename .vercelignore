@@ -1,0 +1,10 @@
+# None of this is needed on the website, and moments/ is private.
+moments
+server
+tools
+shots
+dist
+node_modules
+.env*
+/*.html
+/*.png

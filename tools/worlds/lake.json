@@ -1,0 +1,91 @@
+{
+ "title": "By the lake",
+ "feeling": "still",
+ "light": {
+  "time": "sunset"
+ },
+ "music": {
+  "mood": "calm"
+ },
+ "camera": {
+  "shows": [
+   "me",
+   "Dad",
+   "the lake"
+  ]
+ },
+ "parts": [
+  {
+   "name": "grass",
+   "kind": "ground",
+   "color": "#7f9a5b"
+  },
+  {
+   "name": "the lake",
+   "kind": "water",
+   "where": "ahead"
+  },
+  {
+   "name": "hills",
+   "kind": "hills",
+   "color": "#5f7f6a",
+   "where": "ahead"
+  },
+  {
+   "name": "willow tree",
+   "kind": "trees",
+   "style": "round",
+   "where": "next to the bench"
+  },
+  {
+   "name": "bench",
+   "kind": "bench",
+   "where": "by the water",
+   "facing": "the lake"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "age": 8,
+   "pose": "sit",
+   "where": "on the bench",
+   "lookAt": [
+    "Dad",
+    "the lake"
+   ],
+   "looks": {
+    "skin": "#b07a4e",
+    "hair": "short",
+    "hairColor": "#17110f"
+   }
+  },
+  {
+   "name": "Dad",
+   "kind": "person",
+   "pose": "sit",
+   "where": "on the bench next to me",
+   "lookAt": [
+    "the lake",
+    "me"
+   ],
+   "looks": {
+    "skin": "#b07a4e",
+    "hair": "short",
+    "hairColor": "#17110f",
+    "beard": "short"
+   }
+  },
+  {
+   "name": "ducks",
+   "kind": "birds",
+   "where": "ahead"
+  },
+  {
+   "name": "bicycle",
+   "kind": "bicycle",
+   "where": "behind the bench"
+  }
+ ],
+ "shots": []
+}

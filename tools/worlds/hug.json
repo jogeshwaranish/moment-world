@@ -1,0 +1,80 @@
+{
+ "title": "Airport",
+ "feeling": "relief",
+ "light": {
+  "time": "day"
+ },
+ "music": {
+  "mood": "tender"
+ },
+ "camera": {
+  "shows": [
+   "me",
+   "my brother"
+  ]
+ },
+ "place": "inside",
+ "parts": [
+  {
+   "name": "arrivals hall",
+   "kind": "room",
+   "wide": 8,
+   "deep": 7,
+   "high": 3.6,
+   "wall": "#dfe3e8",
+   "floor": "#c9ccd0",
+   "windows": [
+    "back",
+    "back"
+   ]
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "hug",
+   "where": "in the middle",
+   "lookAt": "my brother"
+  },
+  {
+   "name": "my brother",
+   "kind": "person",
+   "pose": "hug",
+   "where": "with me",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#c68e62",
+    "hair": "curly",
+    "hairColor": "#17110f"
+   }
+  },
+  {
+   "name": "suitcase",
+   "kind": "suitcase",
+   "where": "next to my brother"
+  },
+  {
+   "name": "sign",
+   "kind": "sign",
+   "where": "behind my brother"
+  },
+  {
+   "name": "seats",
+   "kind": "bench",
+   "where": "against the left wall"
+  },
+  {
+   "name": "Mom",
+   "kind": "person",
+   "pose": "stand",
+   "where": "behind me",
+   "lookAt": "us",
+   "looks": {
+    "skin": "#c68e62",
+    "hair": "long",
+    "hairColor": "#3a2418"
+   }
+  }
+ ],
+ "shots": []
+}

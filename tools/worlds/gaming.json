@@ -1,0 +1,201 @@
+{
+ "title": "Gaming night",
+ "feeling": "loud and happy",
+ "light": {
+  "time": "night"
+ },
+ "music": {
+  "mood": "joyful"
+ },
+ "camera": {
+  "shows": [
+   "everyone",
+   "TV"
+  ]
+ },
+ "parts": [
+  {
+   "name": "living room",
+   "kind": "room",
+   "wall": "#6f7f9a",
+   "floor": "#7a5238",
+   "windows": 1,
+   "curtains": "#3f4a63"
+  },
+  {
+   "name": "TV",
+   "kind": "tv",
+   "shows": "race",
+   "where": "against the back wall"
+  },
+  {
+   "name": "couch",
+   "kind": "sofa",
+   "color": "#4a5f7a",
+   "where": "facing the TV",
+   "facing": "TV"
+  },
+  {
+   "name": "beanbag",
+   "kind": "beanbag",
+   "color": "#d9573f",
+   "where": "next to the couch",
+   "facing": "TV"
+  },
+  {
+   "name": "coffee table",
+   "kind": "coffee table",
+   "where": "in front of the couch"
+  },
+  {
+   "name": "rug",
+   "kind": "rug",
+   "color": "#8a3f3f",
+   "where": "under the coffee table"
+  },
+  {
+   "name": "lamp",
+   "kind": "lamp",
+   "where": "in the corner"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "sit-forward",
+   "where": "on the couch",
+   "lookAt": "TV",
+   "holds": "controller",
+   "height": 0.94,
+   "looks": {
+    "skin": "#c68e62",
+    "hair": "short",
+    "hairColor": "#17110f"
+   },
+   "top": {
+    "style": "hoodie",
+    "color": "#2f6f8f"
+   }
+  },
+  {
+   "name": "Leo",
+   "kind": "person",
+   "pose": "sit-forward",
+   "where": "on the couch next to me",
+   "lookAt": "TV",
+   "holds": "controller",
+   "height": 0.95,
+   "looks": {
+    "skin": "#f1d3bd",
+    "hair": "wavy",
+    "hairColor": "#a4532a",
+    "mood": "laugh"
+   },
+   "top": {
+    "style": "tee",
+    "color": "#d29a2c"
+   }
+  },
+  {
+   "name": "Marcus",
+   "kind": "person",
+   "pose": "sit",
+   "where": "on the couch",
+   "lookAt": [
+    "TV",
+    "me"
+   ],
+   "holds": "popcorn",
+   "height": 0.96,
+   "looks": {
+    "skin": "#653a22",
+    "hair": "curly",
+    "hairColor": "#17110f"
+   },
+   "top": {
+    "style": "hoodie",
+    "color": "#a23b3b"
+   }
+  },
+  {
+   "name": "Theo",
+   "kind": "person",
+   "pose": "sit",
+   "where": "on the beanbag",
+   "lookAt": "TV",
+   "holds": "can",
+   "height": 0.85,
+   "looks": {
+    "skin": "#e0b08c",
+    "hair": "short",
+    "hairColor": "#6b4326",
+    "mood": "laugh"
+   },
+   "top": {
+    "style": "tee",
+    "color": "#3e6b4a"
+   }
+  },
+  {
+   "name": "pizza",
+   "kind": "pizza",
+   "where": "on the coffee table"
+  },
+  {
+   "name": "soda cans",
+   "kind": "can",
+   "count": 3,
+   "where": "on the coffee table"
+  },
+  {
+   "name": "chips",
+   "kind": "bowl",
+   "food": "chips",
+   "where": "on the coffee table"
+  },
+  {
+   "name": "console",
+   "kind": "console",
+   "where": "on the floor next to the TV"
+  },
+  {
+   "name": "poster",
+   "kind": "poster",
+   "where": "on the wall above the couch"
+  },
+  {
+   "name": "backpack",
+   "kind": "backpack",
+   "where": "on the floor next to the couch"
+  },
+  {
+   "name": "shoes",
+   "kind": "shoes",
+   "where": "on the floor near the door"
+  }
+ ],
+ "shots": [
+  {
+   "of": "everyone",
+   "how": "wide",
+   "words": "Gaming night with my boys"
+  },
+  {
+   "of": [
+    "me",
+    "Leo"
+   ],
+   "how": "close",
+   "words": "middle school"
+  },
+  {
+   "of": "Theo",
+   "how": "close",
+   "words": "high school"
+  },
+  {
+   "of": "everyone",
+   "words": "every Friday"
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "title": "The last visit",
+ "feeling": "quiet",
+ "light": {
+  "time": "sunrise"
+ },
+ "music": {
+  "mood": "wistful"
+ },
+ "camera": {
+  "shows": [
+   "me",
+   "Grandpa"
+  ]
+ },
+ "parts": [
+  {
+   "name": "hospital room",
+   "kind": "room",
+   "wall": "#dfe8e6",
+   "floor": "#b9c4c2",
+   "windows": 1
+  },
+  {
+   "name": "bed",
+   "kind": "hospital bed",
+   "where": "against the left wall"
+  },
+  {
+   "name": "Grandpa",
+   "kind": "person",
+   "pose": "lie",
+   "where": "in the bed",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#d9a583",
+    "hair": "short",
+    "hairColor": "#b9b4b2"
+   }
+  },
+  {
+   "name": "chair",
+   "kind": "chair",
+   "where": "next to the bed",
+   "facing": "Grandpa"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "sit-forward",
+   "where": "on the chair",
+   "lookAt": "Grandpa",
+   "looks": {
+    "skin": "#d9a583",
+    "hair": "short",
+    "hairColor": "#3a2418",
+    "mood": "sad"
+   }
+  },
+  {
+   "name": "nightstand",
+   "kind": "nightstand",
+   "where": "next to the bed"
+  },
+  {
+   "name": "flowers",
+   "kind": "vase",
+   "where": "on the nightstand"
+  },
+  {
+   "name": "glass of water",
+   "kind": "glass",
+   "where": "on the nightstand"
+  },
+  {
+   "name": "clock",
+   "kind": "clock",
+   "where": "on the wall"
+  }
+ ],
+ "shots": [
+  {
+   "of": "me",
+   "how": "hands",
+   "words": "I held his hand"
+  },
+  {
+   "of": "Grandpa",
+   "how": "close",
+   "words": "He smiled"
+  },
+  {
+   "words": "Then the sun came up"
+  }
+ ]
+}

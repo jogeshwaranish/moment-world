@@ -1,0 +1,81 @@
+{
+ "title": "Our first show",
+ "feeling": "electric",
+ "light": {
+  "time": "night"
+ },
+ "music": {
+  "mood": "triumphant"
+ },
+ "camera": {
+  "shows": [
+   "me",
+   "Jo"
+  ]
+ },
+ "parts": [
+  {
+   "name": "field",
+   "kind": "ground",
+   "color": "#3f4a3a"
+  },
+  {
+   "name": "stage",
+   "kind": "stage",
+   "wide": 6
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "stand",
+   "where": "on the stage",
+   "holds": "guitar",
+   "facing": "crowd",
+   "lookAt": "the crowd"
+  },
+  {
+   "name": "Jo",
+   "kind": "person",
+   "pose": "sit",
+   "where": "at the drums",
+   "looks": {
+    "skin": "#c68e62",
+    "hair": "curly",
+    "hairColor": "#a4532a",
+    "mood": "laugh"
+   }
+  },
+  {
+   "name": "drums",
+   "kind": "drums",
+   "where": "on the stage behind me"
+  },
+  {
+   "name": "mic stand",
+   "kind": "microphone stand",
+   "where": "in front of me"
+  },
+  {
+   "name": "speakers",
+   "kind": "speaker",
+   "count": 2,
+   "where": "on the stage"
+  },
+  {
+   "name": "crowd",
+   "kind": "person",
+   "pose": "arms-up",
+   "where": "in front of the stage",
+   "lookAt": "me"
+  },
+  {
+   "name": "fan",
+   "kind": "person",
+   "pose": "cheer",
+   "where": "next to crowd",
+   "lookAt": "me"
+  }
+ ],
+ "shots": []
+}

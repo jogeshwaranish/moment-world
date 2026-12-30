@@ -1,0 +1,10 @@
+node_modules
+shots
+dist
+.vercel
+.env*
+# Your own moments are private. Take these lines out only if you want them in the repository.
+moments
+# Moments saved as one file, and pictures of them.
+/*.html
+/*.png

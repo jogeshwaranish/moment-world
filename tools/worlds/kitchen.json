@@ -1,0 +1,82 @@
+{
+ "title": "Pancakes",
+ "feeling": "silly",
+ "light": {
+  "time": "day"
+ },
+ "music": {
+  "mood": "joyful"
+ },
+ "camera": {
+  "shows": [
+   "me",
+   "Mia"
+  ]
+ },
+ "parts": [
+  {
+   "name": "kitchen",
+   "kind": "room",
+   "wall": "#f0dfb8",
+   "floor": "#c9b48f",
+   "windows": [
+    "back"
+   ]
+  },
+  {
+   "name": "counter",
+   "kind": "counter",
+   "where": "against the back wall"
+  },
+  {
+   "name": "stove",
+   "kind": "stove",
+   "where": "next to the counter"
+  },
+  {
+   "name": "fridge",
+   "kind": "fridge",
+   "where": "against the left wall"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "cook",
+   "where": "at the stove",
+   "lookAt": "Mia"
+  },
+  {
+   "name": "Mia",
+   "kind": "person",
+   "age": 5,
+   "pose": "stand",
+   "where": "next to me",
+   "holds": "bowl",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#e0b08c",
+    "hair": "ponytail",
+    "hairColor": "#d3a860",
+    "mood": "laugh"
+   }
+  },
+  {
+   "name": "pan",
+   "kind": "pan",
+   "where": "on the stove"
+  },
+  {
+   "name": "plates",
+   "kind": "plate",
+   "count": 2,
+   "where": "on the counter"
+  },
+  {
+   "name": "juice",
+   "kind": "glass",
+   "where": "on the counter"
+  }
+ ],
+ "shots": []
+}

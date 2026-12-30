@@ -1,0 +1,29 @@
+{
+  "name": "moment-world",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/app.mjs --open",
+    "site": "node web/preview.mjs",
+    "key": "umask 077; trap 'stty echo' EXIT; stty -echo; printf 'Paste your OpenRouter key and press Enter: '; read K; echo; [ -n \"$K\" ] && echo \"OPENROUTER_API_KEY=$K\" > .env.site && echo 'Saved in .env.site. It is never published.'",
+    "build": "node web/build.mjs",
+    "look": "node tools/look.mjs",
+    "listen": "node tools/listen.mjs",
+    "test": "node tools/measure.mjs"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^6.0.0",
+    "@fontsource/hind": "^6.0.0",
+    "@vercel/functions": "^4.0.8",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "playwright-core": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

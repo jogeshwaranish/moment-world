@@ -1,0 +1,63 @@
+{
+ "title": "The swings",
+ "feeling": "light",
+ "light": {
+  "time": "day"
+ },
+ "music": {
+  "mood": "joyful"
+ },
+ "camera": {
+  "shows": [
+   "me",
+   "Nani"
+  ]
+ },
+ "parts": [
+  {
+   "name": "park",
+   "kind": "ground",
+   "color": "#86a84f"
+  },
+  {
+   "name": "trees",
+   "kind": "trees"
+  },
+  {
+   "name": "swing set",
+   "kind": "swing"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "age": 5,
+   "pose": "sit",
+   "where": "on the swing",
+   "lookAt": "Nani"
+  },
+  {
+   "name": "Nani",
+   "kind": "person",
+   "pose": "arms-up",
+   "where": "behind the swing",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#b07a4e",
+    "hair": "bun",
+    "hairColor": "#b9b4b2"
+   }
+  },
+  {
+   "name": "ice cream cart",
+   "kind": "cooler",
+   "where": "far away"
+  },
+  {
+   "name": "my bag",
+   "kind": "backpack",
+   "where": "on the ground next to the swing"
+  }
+ ],
+ "shots": []
+}

@@ -1,0 +1,149 @@
+{
+ "title": "Sunday dinner",
+ "feeling": "warm",
+ "light": {
+  "time": "sunset"
+ },
+ "music": {
+  "mood": "tender"
+ },
+ "camera": {
+  "shows": [
+   "everyone"
+  ]
+ },
+ "parts": [
+  {
+   "name": "dining room",
+   "kind": "room",
+   "wall": "#d9c3a5",
+   "floor": "#8a5f42",
+   "windows": [
+    "left"
+   ],
+   "curtains": "#c96a4a"
+  },
+  {
+   "name": "table",
+   "kind": "table",
+   "where": "in the middle of the room",
+   "cloth": "#f4ead8"
+  },
+  {
+   "name": "Mom",
+   "kind": "person",
+   "pose": "sit",
+   "where": "at the table",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#e0b08c",
+    "hair": "long",
+    "hairColor": "#3a2418"
+   },
+   "top": {
+    "style": "shirt",
+    "color": "#74406e"
+   }
+  },
+  {
+   "name": "Dad",
+   "kind": "person",
+   "pose": "sit",
+   "where": "at the table next to Mom",
+   "lookAt": "Mom",
+   "looks": {
+    "skin": "#d9a583",
+    "hair": "short",
+    "hairColor": "#3a2418",
+    "beard": "short"
+   },
+   "top": {
+    "style": "shirt",
+    "color": "#2b3f73"
+   }
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "age": 9,
+   "pose": "sit",
+   "where": "at the table across from Mom",
+   "lookAt": "Dad",
+   "looks": {
+    "skin": "#e0b08c",
+    "hair": "wavy",
+    "hairColor": "#3a2418"
+   }
+  },
+  {
+   "name": "Grandma",
+   "kind": "person",
+   "pose": "sit",
+   "where": "at the head of the table",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#e0b08c",
+    "hair": "bun",
+    "hairColor": "#b9b4b2",
+    "glasses": true
+   }
+  },
+  {
+   "name": "roast",
+   "kind": "plate",
+   "where": "on the table"
+  },
+  {
+   "name": "plates",
+   "kind": "plate",
+   "count": 4,
+   "where": "on the table"
+  },
+  {
+   "name": "glasses",
+   "kind": "glass",
+   "count": 4,
+   "where": "on the table"
+  },
+  {
+   "name": "bread",
+   "kind": "bread",
+   "where": "on the table"
+  },
+  {
+   "name": "candle",
+   "kind": "candle",
+   "where": "on the table"
+  },
+  {
+   "name": "cabinet",
+   "kind": "cabinet",
+   "where": "against the back wall"
+  },
+  {
+   "name": "family photo",
+   "kind": "photo",
+   "where": "on the cabinet"
+  },
+  {
+   "name": "painting",
+   "kind": "picture",
+   "where": "on the back wall above the cabinet"
+  },
+  {
+   "name": "lamp above the table",
+   "kind": "ceiling lamp",
+   "where": "above the table"
+  },
+  {
+   "name": "our dog",
+   "kind": "dog",
+   "breed": "golden",
+   "pose": "sit",
+   "where": "next to me",
+   "lookAt": "me"
+  }
+ ],
+ "shots": []
+}
