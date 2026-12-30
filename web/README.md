@@ -17,8 +17,8 @@ It is set up for [Vercel](https://vercel.com), and stays within the time limits 
 ```bash
 npx vercel link
 npx vercel env add OPENROUTER_API_KEY --environment production,preview    # paste the key when it asks
-npx vercel           # a preview
 npx vercel --prod    # the public site
+npx vercel           # a preview, to try changes first (the very first one goes public straight away)
 ```
 
 `moments/`, moments saved as one file and `.env.site` are never sent to Vercel (`.vercelignore`).

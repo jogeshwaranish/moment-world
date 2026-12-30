@@ -2,6 +2,8 @@
 
 **Describe a moment, and step inside it.** Type or say something you remember or wish for, and it becomes a small 3D world made of basic shapes, with its own light, music and people.
 
+**[Try it in your browser](https://moment-world.vercel.app)**, with no sign-in. The free AI models can take a few minutes, and all visitors share a daily limit.
+
 ![A grandfather and a child on a wooden dock at sunrise, with fishing rods, a lantern and a red boat](docs/dock.jpg)
 
 | | |
@@ -25,7 +27,7 @@ Nothing here is a downloaded model or a generated image. An AI writes down what 
 | Who can use it | Only you, on your computer | Anyone, without signing in |
 | Moments are kept | In the `moments/` folder | In each visitor's browser |
 
-There is no public site yet. To host your own, see [web/README.md](web/README.md).
+To host a website of your own, see [web/README.md](web/README.md).
 
 ## Get started
 
