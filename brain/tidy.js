@@ -84,7 +84,7 @@ const PERSON = /^(person|human|people|man|woman|boy|girl|kid|child|baby|toddler|
 const MOVES = [[/lie|lying|lay|sleep|nap/, 'lie-down'], [/driv/, 'drive'], [/rid(e|ing)|cycl/, 'ride'], [/typ(e|ing)|piano|drum/, 'type'], [/cross/, 'sit-cross'], [/knees/, 'sit-hug-knees'], [/kneel|crouch|squat/, 'kneel'], [/(lean|hunch|sit|bent).*(forward|over)/, 'sit-forward'], [/(sit|lean).*back|reclin|loung/, 'sit-back'], [/sit.*(slump|sad)/, 'sit-slump'], [/slump|head down/, 'slump'], [/sit|seat/, 'sit'], [/hug|embrac|cuddl/, 'hug'], [/hold.*hand/, 'hold-hands'], [/danc/, 'dance'], [/cheer|celebrat|jump|fist/, 'cheer'], [/(arms|hands).*up|rais/, 'arms-up'], [/wav/, 'wave'], [/point/, 'point'], [/kick/, 'kick'], [/run|chas|sprint/, 'run'], [/walk|stroll/, 'walk'], [/look.*up/, 'look-up'], [/lean/, 'lean'], [/reach|cook|stir|serv|pour|chop|wash/, 'reach']];
 const GROWTH = [[0, 0.36], [1, 0.44], [2, 0.5], [3, 0.55], [4, 0.6], [6, 0.68], [8, 0.75], [10, 0.81], [12, 0.88], [14, 0.95], [16, 0.99], [17, 1]];
 const tall = (age) => { const i = GROWTH.findIndex(([a]) => a >= age); if (i < 0) return 1; if (!i) return GROWTH[0][1]; const [a, x] = GROWTH[i - 1], [b, y] = GROWTH[i]; return +(x + ((y - x) * (age - a)) / (b - a)).toFixed(3); };
-const PLACES = [[/^(mountains?|peaks?)$/, 'peaks'], [/^(hills?|dunes?)$/, 'hills'], [/^(ocean|sea|lake|river|pond|pool|waves)$/, 'water'], [/^(tree|forest|woods|bush|bushes)$/, 'trees'], [/^(skyline|buildings?|town)$/, 'city'], [/^(sand|beach|lawn|field|floor|snow|terrain|earth)$/, 'ground'], [/^(campfire|bonfire|flames?)$/, 'fire'], [/^(string lights|fairy lights|bulbs)$/, 'lights'], [/^(bedroom|living room|kitchen|hall|office|classroom|walls?|interior|indoors)$/, 'room'], [/^(puppy|husky|labrador|golden retriever|hound)$/, 'dog'], [/^(kitten|kitty|tabby|housecat|house cat)$/, 'cat'], [/^(cloud|sky)$/, 'clouds'], [/^(bird|seagulls?)$/, 'birds'], [/^(steam|smoke|sparks?|dust)$/, 'specks']];
+const PLACES = [[/^(mountains?|peaks?)$/, 'peaks'], [/^(hills?|dunes?)$/, 'hills'], [/^(ocean|sea|lake|river|pond|pool|waves)$/, 'water'], [/^(tree|forest|woods|bush|bushes)$/, 'trees'], [/^(skyline|buildings?|town)$/, 'city'], [/^(sand|beach|lawn|field|floor|snow|terrain|earth)$/, 'ground'], [/^(campfire|bonfire|flames?)$/, 'fire'], [/^(string lights|fairy lights|bulbs)$/, 'lights'], [/^(bedroom|living room|kitchen|hall|office|classroom|walls?|interior|indoors)$/, 'room'], [/^(puppy|husky|labrador|golden retriever|hound)$/, 'dog'], [/^(kitten|kitty|tabby|housecat|house cat)$/, 'cat'], [/^(cloud|sky)$/, 'clouds'], [/^(bird|seagulls?)$/, 'birds'], [/^(firework|firework(s)? (show|display)|pyrotechnics)$/, 'fireworks'], [/^(steam|smoke|sparks?|dust)$/, 'specks']];
 
 // "red hoodie", "afro", "straw hat": the nearest look there is.
 const TOP = [[/hood(ie|ed)/, 'hoodie'], [/denim|leather|blazer|suit|tux|rain|lab coat/, 'shirt'], [/puff|parka|jacket|coat|anorak|ski/, 'jacket'], [/dress|gown|sar(i|ee)|skirt|robe|kimono|hanbok|lehenga/, 'dress'], [/kurta|tunic|thobe|sherwani/, 'kurta'], [/tee|t-? ?shirt|tank|jersey|vest|polo|singlet|crop|swim/, 'tee'], [/shirt|blouse|button|uniform|scrub|apron|flannel/, 'shirt'], [/^/, 'sweater']];
@@ -107,7 +107,8 @@ function dress(p) {
   if (object(p.looks)) for (const [k, table] of Object.entries(LOOK)) if (p.looks[k] !== undefined && !FITS[k].includes(p.looks[k])) p.looks[k] = first(table, object(p.looks[k]) ? p.looks[k].style : p.looks[k]);
 }
 // Vague kinds, and what a name can tell more exactly.
-const EXACT = { 'cardboard box': ['pizza', 'gift', 'lunchbox'], table: ['coffee table', 'desk', 'nightstand'], lamp: ['table lamp', 'ceiling lamp', 'street lamp'], chair: ['armchair', 'gaming chair'] };
+const EXACT = { 'cardboard box': ['pizza', 'gift', 'lunchbox'], table: ['coffee table', 'desk', 'nightstand'], lamp: ['table lamp', 'ceiling lamp', 'street lamp'], chair: ['armchair', 'gaming chair'], car: ['pickup'] };
+export const FIREWORKS = /\bfireworks?\b/i;
 export function tidyPart(p) {
   if (p.kind === 'person' || PERSON.test(String(p.kind ?? ''))) dress(p);
   if (object(p.where)) p.where = Object.entries(p.where).map(([k, v]) => `${k.replaceAll('_', ' ')} ${v}`).join(', ');
@@ -120,6 +121,8 @@ export function tidyPart(p) {
     if (KINDS[k]) p.kind = k; else if (PERSON.test(k)) p.kind = 'person'; else if (place) { if (place === 'dog' && k !== 'dog') p.breed ??= k; p.kind = place; } else if (thing) { Object.assign(p, { ...extras(k), ...p, kind: thing }); } else if (p.shape || p.parts) delete p.kind;
   }
   if (!p.kind && !p.shape && !Array.isArray(p.parts)) { const k = known(p.name); if (k) p.kind = k; }
+  // Fireworks written as sparks, lights or a bare name are the real ones.
+  if (FIREWORKS.test(p.name) && !point(p.at) && (['specks', 'lights', 'fire'].includes(p.kind) || (!p.kind && !p.shape && !Array.isArray(p.parts)))) { p.kind = 'fireworks'; for (const k of ['size', 'area', 'count', 'from', 'to']) delete p[k]; }
   // A "table" named "coffee table" is a coffee table. Not in a finished world, where things already stand on it.
   if (EXACT[p.kind] && !point(p.at)) { const k = known(p.name); if (EXACT[p.kind].includes(k)) p.kind = k; }
   if (isThing(p)) { const more = extras(p.name); for (const k in more) p[k] ??= more[k]; }

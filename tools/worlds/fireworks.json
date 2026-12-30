@@ -1,0 +1,191 @@
+{
+ "title": "Fireworks from the tailgate",
+ "feeling": "wide-eyed, together",
+ "light": {
+  "time": "night"
+ },
+ "music": {
+  "mood": "awe"
+ },
+ "place": "outside",
+ "camera": {
+  "shows": [
+   "me",
+   "my sister",
+   "the fireworks"
+  ]
+ },
+ "expect": [
+  {
+   "part": "Dad's pickup truck",
+   "kind": "pickup"
+  },
+  {
+   "part": "the fireworks",
+   "kind": "fireworks",
+   "above": 10
+  },
+  {
+   "part": "me",
+   "on": "Dad's pickup truck",
+   "above": 0.3
+  },
+  {
+   "part": "my sister",
+   "on": "Dad's pickup truck",
+   "above": 0.3
+  },
+  {
+   "part": "the cooler",
+   "on": "Dad's pickup truck",
+   "above": 0.7
+  },
+  {
+   "part": "the snacks",
+   "on": "Dad's pickup truck",
+   "above": 0.7
+  },
+  {
+   "part": "the kite",
+   "above": 3
+  }
+ ],
+ "parts": [
+  {
+   "name": "the grass",
+   "kind": "ground",
+   "color": "#3d4a33"
+  },
+  {
+   "name": "the lake",
+   "kind": "water",
+   "where": "ahead",
+   "color": "#1c3348"
+  },
+  {
+   "name": "far hills",
+   "kind": "hills",
+   "where": "ahead",
+   "color": "#1a2630"
+  },
+  {
+   "name": "the fireworks",
+   "where": "in the sky over the lake",
+   "parts": [
+    {
+     "shape": "sphere",
+     "size": [
+      1.1,
+      1.1,
+      1.1
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "color": "#ff6f61",
+     "finish": "glow"
+    },
+    {
+     "shape": "sphere",
+     "size": [
+      0.7,
+      0.7,
+      0.7
+     ],
+     "at": [
+      1.4,
+      0.5,
+      0.6
+     ],
+     "color": "#ffd166",
+     "finish": "glow"
+    }
+   ]
+  },
+  {
+   "name": "the kite",
+   "where": "high in the sky",
+   "parts": [
+    {
+     "shape": "pyramid",
+     "size": [
+      0.8,
+      1,
+      0.1
+     ],
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "color": "#c0483c"
+    }
+   ]
+  },
+  {
+   "name": "Dad's pickup truck",
+   "kind": "car",
+   "where": "on the grass, by the lake",
+   "color": "#2f5d7a"
+  },
+  {
+   "name": "the truck bed",
+   "kind": "bench",
+   "where": "in the back of Dad's pickup truck",
+   "seats": 2
+  },
+  {
+   "name": "the blanket",
+   "kind": "blanket",
+   "where": "on the truck bed",
+   "color": "#c0483c"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "age": 11,
+   "pose": "sit-back",
+   "where": "on the truck bed, next to my sister",
+   "lookAt": [
+    "the fireworks",
+    "my sister"
+   ],
+   "looks": {
+    "skin": "#d9a37c",
+    "hair": "short",
+    "hairColor": "#4a2f1f",
+    "mood": "smile"
+   }
+  },
+  {
+   "name": "my sister",
+   "kind": "person",
+   "age": 6,
+   "pose": "sit-back",
+   "where": "on the truck bed, next to me",
+   "lookAt": "the fireworks",
+   "looks": {
+    "skin": "#e0ac86",
+    "hair": "ponytail",
+    "hairColor": "#6b4326",
+    "mood": "laugh"
+   }
+  },
+  {
+   "name": "the cooler",
+   "kind": "cooler",
+   "where": "in the back of Dad's pickup truck, behind me",
+   "color": "#3f7f86"
+  },
+  {
+   "name": "the snacks",
+   "kind": "bowl",
+   "food": "chips",
+   "where": "on the truck bed, between me and my sister"
+  }
+ ],
+ "shots": []
+}

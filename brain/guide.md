@@ -28,7 +28,8 @@ Every person and every thing has `where`, a short phrase that names another part
 - "on the couch", "in the bed", "at the table", "in the car", "on the table", "on the stage"
 - "next to Mom", "left of the couch", "right of the couch", "in front of the TV", "behind the counter", "across from Dad", "between Mom and Dad", "around the fire", "under the tree"
 - in a room: "against the back wall" (or left, right), "on the left wall" for pictures and clocks, "in the corner", "by the window", "in the middle of the room", "hanging from the ceiling"
-- far away: "ahead", "behind", "on the left", "all around", "outside the window", "far below"
+- in a pickup: "in the truck" is the cab, "in the back of the truck" and "on the tailgate" are its open back
+- far away: "ahead", "behind", "on the left", "all around", "outside the window", "far below", "in the sky"
 - two together: "on the couch, next to Sam", "on the table, in front of Dad"
 
 People who sit need a seat: `"pose": "sit-chair", "where": "on the couch"`. If nobody would sit on the bare floor there, add the seat as a part.
@@ -76,12 +77,13 @@ List the room or the ground first, then what is far away, then furniture and oth
 - kitchen and food: fridge, stove, pot, pan, cup, glass, bottle, can, plate ("food": "rice"), bowl ("food": "chips"), popcorn, pizza, cake ("candles": 8), burger, ice cream, bread, fruit, teapot, lunchbox, grill, cooler
 - belongings: book, books, letter, photo, camera, backpack, suitcase, cardboard box, gift, balloons, teddy bear, toys, bouquet, umbrella, shoes, trophy, ball ("sport": "football|basketball|cricket|tennis"), bat, skateboard, fishing rod, sparkler, easel, telescope
 - music: guitar, piano, drums, microphone, microphone stand, speaker, stage
-- outside: car ("convertible": true shows the people inside best), bicycle, scooter, boat, road, dock, house, shop, fence, railing, swing, slide, goal, hoop, parasol, sign, mailbox, gravestone, snowman
+- outside: car ("convertible": true shows the people inside best), pickup (a truck with an open back that people sit, lie or stand in and things are carried in: don't add its bed or tailgate as a part), bicycle, scooter, boat, road, dock, house, shop, fence, railing, swing, slide, goal, hoop, parasol, sign, mailbox, gravestone, snowman
 
 **Places**
 - room: {"kind":"room","wide":5.2,"deep":4.8,"high":2.7,"wall","floor","trim","windows":["left"],"curtains":"#..."}. Metres. `windows` names the walls that have one. For every moment indoors.
 - ground: {"kind":"ground","color","color2"}: grass, sand, snow or earth, by its colour. For every moment outdoors.
 - far away: hills {"color"}, peaks (mountains), water {"color"} (a sea, a lake, a pool), city (buildings with lit windows), clouds, birds. Each needs only `name`, `kind`, `where` and a colour.
+- fireworks {"colors":["#...", ...]}: bursts high in the sky, again and again. One part is the whole show. A single one in someone's hand is a sparkler.
 - trees {"style":"pine|snowy|round|blossom|bare|palm","color","count"}, grass, flowers {"colors":[...]}
 - tent {"color"} (the people are inside it, looking out, unless its `where` says otherwise), fire (a campfire), lights (a string of bulbs), specks {"color"} (dust or sparks in the air)
 

@@ -8,10 +8,12 @@ import { find } from './where.js';
 import { offScreen } from './shift.js';
 
 const rad = (a) => (a * Math.PI) / 180, range = (a, b, step) => Array.from({ length: Math.max(1, Math.floor((b - a) / step + 1.001)) }, (_, i) => a + i * step);
-const SCENERY = new Set(['ground', 'hills', 'peaks', 'clouds', 'water', 'trees', 'grass', 'flowers', 'city', 'lights', 'birds', 'specks']);
+const SCENERY = new Set(['ground', 'hills', 'peaks', 'clouds', 'fireworks', 'water', 'trees', 'grass', 'flowers', 'city', 'lights', 'birds', 'specks']);
 export const isScenery = (p) => SCENERY.has(p?.kind);
 export const onSeat = (pose) => ['sit', 'sit-chair', 'sit-slump', 'sit-forward', 'type', 'drive', 'ride'].includes(pose);
 export const onFloor = (pose) => ['sit-back', 'sit-cross', 'sit-hug-knees', 'kneel', 'lie-back', 'lie-down'].includes(pose);
+// Whoever comes to watch something from the back of a truck sits on its tailgate, not on its floor.
+export const onGate = (s, a, pose) => onSeat(pose) || (s.backs.has(a) && ['sit-back', 'sit-cross', 'sit-hug-knees'].includes(pose));
 export const lying = (pose) => ['lie-back', 'lie-down', 'lie', 'sleep'].includes(pose);
 const facts = (p) => (isThing(p) ? info(p) : {});
 export const isSmall = (P) => { const { min, max } = P.size, i = facts(P.part); return !alive(P.part) && !i.seats && !i.wallSide && !i.lie && !i.big && !i.around && P.part.kind !== 'fire' && Math.max(max[0] - min[0], max[2] - min[2]) < 0.7 && max[1] - min[1] < 0.72; };
@@ -20,7 +22,7 @@ const living = (p) => !!p.kind && !isThing(p);
 const seed = (p) => [...String(p.name ?? '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 11) / 9973;
 
 export class Scene {
-  constructor(m, { inside, tent, notes = [] }) { Object.assign(this, { m, parts: m.parts, inside, tent, notes, pieces: new Map(), rels: new Map(), targets: new Map(), eyes: new Map(), body: new Map(), groups: new Map(), slots: new Map(), taken: new Map(), sits: new Map(), under: new Set() }); this.clearFloor(); }
+  constructor(m, { inside, tent, notes = [] }) { Object.assign(this, { m, parts: m.parts, inside, tent, notes, pieces: new Map(), rels: new Map(), targets: new Map(), eyes: new Map(), body: new Map(), groups: new Map(), slots: new Map(), taken: new Map(), sits: new Map(), under: new Set(), backs: new Set(), aloft: new Set() }); this.clearFloor(); }
   clearFloor() { this.done = []; this.slots.clear(); this.taken.clear(); this.sits.clear(); this.tight = 0; this.lanes = []; this.bases = new Map(); this.by = new Map(); }
   piece(p) { let q = this.pieces.get(p); if (!q) this.pieces.set(p, (q = new Piece(p))); return q; }
   has(p) { return this.done.includes(this.piece(p)); }
@@ -70,7 +72,7 @@ export class Scene {
     if (!t || t === 'camera') return otherwise;
     const at = this.pointOf(t);
     if (!at || Math.hypot(at[0] - x, at[2] - z) < 0.15) return otherwise;
-    const yaw = toward(at[0] - x, at[2] - z), square = Math.round(yaw / 90) * 90;
+    const yaw = toward(at[0] - x, at[2] - z) + (this.backs.has(p) ? 180 : 0), square = Math.round(yaw / 90) * 90;
     return !alive(p) && Math.abs(between(yaw, square)) < 22 ? square : yaw; // furniture stands straight
   }
   // Someone busy at a stove or a piano turns to it, even while they look at a friend.
@@ -215,7 +217,7 @@ export class Scene {
         for (const side of [1, -1]) add(0, 0, side > 0 ? max[2] + off : min[2] - off, side > 0 ? 90 : -90, more(true));
       }
       for (const o of out) o.y = A.at[1];
-    } else if (i.sitAt) { add(i.sitAt[0], 0, i.sitAt[2], 180, { table: true, pose: 'type' }); out[0].y = A.at[1]; } else for (const t of i.seats ?? this.softSpots(a)) add(...t.at, t.face, { pose: t.pose, edge: t.edge });
+    } else if (i.sitAt) { add(i.sitAt[0], 0, i.sitAt[2], 180, { table: true, pose: 'type' }); out[0].y = A.at[1]; } else for (const t of i.seats ?? this.softSpots(a)) add(...t.at, t.face, { pose: t.pose, edge: t.edge, open: t.open, floor: t.floor });
     for (const t of i.lie ?? []) add(...t.at, t.face, { lie: true });
     this.slots.set(a, out);
     return out;
@@ -253,6 +255,8 @@ export class Scene {
     const a = r.A, h = p.height ?? 1, pose = p.was?.pose ?? p.pose, lie = lying(pose), slots = this.free(a).filter((s) => (lie && this.slotsOf(a).some((t) => t.lie) ? s.lie : !s.lie || !this.slotsOf(a).some((t) => !t.lie)));
     if (!slots.length) return false;
     const near = rels.filter((x) => x !== r && x.A && ['beside', 'left', 'right', 'across', 'front'].includes(x.how) && this.sits.get(x.A)?.a === a), side = r.side ?? rels.find((x) => x.how === 'side')?.side, own = facts(a).seats, k = own ? 1 : -1;
+    // In the cab of a truck, or in its open back: there, sitters get the tailgate and everyone else the floor.
+    const deck = facts(a).deck, back = deck && (side === 'back' || (side !== 'front' && (near.length ? !!this.sits.get(near[0].A).slot.open : r.how === 'on')));
     const cost = (s) => {
       let c = this.slotsOf(a).indexOf(s) * 0.01;
       const t = !near.length && s.table && this.targets.get(p)?.find((v) => !alive(v) || !this.sits.has(v)), at = t && this.pointOf(t);
@@ -261,10 +265,11 @@ export class Scene {
       else if (at) c += Math.abs(between(s.yaw, toward(at[0] - s.x, at[2] - s.z))) * 0.012;
       if (s.table) c += s.end ? 0.35 : !at && s.z > this.piece(a).middle[2] + 0.1 ? 0.8 : 0; // leave the camera's side of a table free
       for (const n of near) { const t = this.sits.get(n.A).slot, d = Math.hypot(s.x - t.x, s.z - t.z); c += n.how === 'across' || n.how === 'front' ? Math.abs(between(s.yaw, t.yaw + 180)) * 0.02 + Math.abs(d - 1.4) * 0.2 : Math.abs(d - 0.62) * 3; if (n.how === 'left' || n.how === 'right') c += (s.lz - t.lz) * (n.how === 'right' ? -1 : 1) > 0 ? 2 : 0; }
-      if (side === 'left' || side === 'right') c -= s.lz * (side === 'right' ? 1 : -1) * k * 2; else if (/mid|cent/.test(side ?? '')) c += Math.abs(s.lz) * 2; else if (side === 'front' || side === 'back') c -= s.lx * (side === 'front' ? 1 : -1); else if (/head|end|foot/.test(side ?? '')) c += s.end || s.edge ? -1 : 0;
+      if (side === 'left' || side === 'right') c -= s.lz * (side === 'right' ? 1 : -1) * k * 2; else if (/mid|cent/.test(side ?? '')) c += Math.abs(s.lz) * 2; else if (!deck && (side === 'front' || side === 'back')) c -= s.lx * (side === 'front' ? 1 : -1); else if (/head|end|foot/.test(side ?? '')) c += s.end || s.edge ? -1 : 0;
       if (s.pose === 'drive' && pose !== 'drive' && this.people.some((x) => x !== p && x.pose === 'drive')) c += 3;
       if (pose === 'drive' && s.pose !== 'drive') c += 3;
-      if (s.edge && !onSeat(pose)) c += 5;
+      if (s.edge && !(deck ? onGate(this, a, pose) : onSeat(pose))) c += 5;
+      if (deck) c += (!!s.open === !!back ? 0 : 6) + (s.floor && onGate(this, a, pose) ? 2 : 0);
       return c;
     };
     const slot = slots.reduce((x, y) => (cost(y) < cost(x) ? y : x));
@@ -281,6 +286,9 @@ export class Scene {
       }
     } else if (slot.lie) {
       if (!lie) { use = 'sit-back'; const [ux, uz] = ahead(slot.yaw); x -= ux * 0.42; z -= uz * 0.42; } else if (use === 'lie') use = 'lie-down';
+    } else if (slot.floor) {
+      use = onSeat(pose) ? 'sit-cross' : pose;
+      if (lie) { const [ux, uz] = ahead(slot.yaw); x += ux * 0.52; z += uz * 0.52; } // with their head behind the cab
     } else if (slot.pose) use = slot.pose; else use = onSeat(pose) && pose !== 'sit' && !(['drive', 'ride'].includes(pose)) ? pose : /control|gamepad/i.test(JSON.stringify(p.holds ?? '')) ? 'sit-forward' : /slump|sad/.test(pose) ? 'sit-slump' : 'sit-chair';
     if (use !== p.pose) this.set(p, 'pose', use);
     this.take(a, slot, p);
@@ -310,22 +318,24 @@ export class Scene {
       return this.put(p, [spot.x, spot.y, spot.z], spot.yaw + (seed(p) - 0.5) * 40);
     }
     const near = rels.filter((x) => x !== r && x.A && this.has(x.A)).map((x) => [x.how, x.A]), y = A.at[1] + top.y * s, mine = this.people.filter((q) => this.has(q)), flat = facts(p).faces, big = Math.max(P.size.max[0] - P.size.min[0], P.size.max[2] - P.size.min[2]);
-    const others = this.done.filter((o) => o !== A && o !== P && !alive(o.part) && Math.abs(o.world.min[1] - y) < 0.12 && !facts(o.part).flat), side = r.side;
+    const deck = facts(a).deck, others = this.done.filter((o) => o !== A && o !== P && (!alive(o.part) || (deck && this.taken.get(a) && [...this.taken.get(a)].some(([t, q]) => q === o.part && t.floor))) && Math.abs(o.world.min[1] - y) < 0.12 && !facts(o.part).flat), side = deck ? undefined : r.side;
+    if (deck) this.bases.set(p, a);
     // One of several plates or glasses goes in front of one of the people sitting there.
     const g = this.groups.get(p), at = [...this.sits].filter(([, v]) => v.a === a && v.slot.table && !v.slot.pose).map(([, v]) => v.slot), mineAt = g && !near.length && /plate|bowl|glass|cup|mug|chopsticks/.test(p.kind) && at.length > 1 && g.i < at.length ? at[g.i] : null, tall = /glass|cup|mug/.test(p.kind);
     const own = mineAt && (([fx, fz], k) => [mineAt.x + fx * k + (tall ? -fz * 0.2 : 0), mineAt.z + fz * k + (tall ? fx * 0.2 : 0)])(ahead(mineAt.yaw), tall ? 0.56 : 0.47);
     let best;
-    const hx = Math.min((P.size.max[0] - P.size.min[0]) / 2, 0.3), steps = [range(top.x[0] * s, top.x[1] * s, 0.055), range(top.z[0] * s, top.z[1] * s, 0.055)];
+    const hx = Math.min((P.size.max[0] - P.size.min[0]) / 2, 0.3), slim = (l) => { const k = deck ? Math.min(big / 2, (l[1] - l[0]) / 2) : 0; return range((l[0] + k) * s, (l[1] - k) * s, 0.055); }, steps = [slim(top.x), slim(top.z)];
     for (const lx of steps[0]) for (const lz of steps[1]) {
       const [x, , z] = A.spot(lx / s, 0, lz / s), who = mine.reduce((b, q) => { const d = Math.hypot(q.at[0] - x, q.at[2] - z); return !b || d < b.d ? { q, d } : b; }, null);
       const yaw = p.kind === 'pizza' ? A.yaw + (lz < 0 ? 90 : -90) : flat && who ? toward(who.q.at[0] - x, who.q.at[2] - z) : this.aim(p, x, z, A.yaw + (['chess', 'board game', 'pizza', 'computer', 'tv', 'laptop'].includes(p.kind) ? 0 : (seed(p) - 0.5) * 50)), [ox, oz] = this.from(P, x, z, yaw), q = P.rect(0.012, [ox, y, oz], yaw);
       let bad = Math.hypot(lx - (top.x[0] + top.x[1]) * s * 0.5, lz - (top.z[0] + top.z[1]) * s * 0.5) * (big > 0.24 ? 0.5 : 0.12) + seed({ name: `${p.name}${lx.toFixed(2)}${lz.toFixed(2)}` }) * 0.03;
       if (own) bad += Math.hypot(own[0] - x, own[1] - z) * 4;
       for (const o of others) { const hit = overlap(q, o.rect()); if (hit) bad += 0.5 + hit * 6; }
-      for (const [how, n] of near) { const c = this.piece(n), [fx, fz] = ahead(c.yaw), t = alive(n) ? [c.at[0] + fx * 0.52, c.at[2] + fz * 0.52] : [c.middle[0], c.middle[2]]; bad += Math.abs(Math.hypot(t[0] - x, t[1] - z) - (alive(n) || how === 'above' ? 0 : 0.2)) * 1.4; }
+      for (const [how, n] of near) { const c = this.piece(n), [fx, fz] = ahead(c.yaw), k = how === 'behind' ? -0.5 : 0.52, t = alive(n) ? [c.at[0] + fx * k, c.at[2] + fz * k] : [c.middle[0], c.middle[2]]; bad += Math.abs(Math.hypot(t[0] - x, t[1] - z) - (alive(n) || how === 'above' ? 0 : 0.2)) * 1.4; }
       if (side === 'left' || side === 'right') bad += lz * (side === 'right' ? 1 : -1) * (facts(a).seats ? -1 : 1) * 0.8; else if (side === 'front') bad -= lx; else if (side === 'back') bad += lx; else if (/edge|end/.test(side ?? '')) bad -= Math.abs(lz) * 0.8;
       // Tall things stay out of the middle, where they'd hide faces.
       if (P.size.max[1] > 0.3 && !side && !/cake|computer|tv/.test(p.kind)) bad -= Math.abs(lz) * 0.5 + (facts(a).wallSide ? -lx * 0.6 : 0);
+      if (deck && P.size.max[1] > 0.3) bad = bad * 0.4 - lx * 1.4; // in a truck, right behind the cab
       if (p.kind === 'computer' || p.kind === 'tv') bad += Math.abs(lx + hx * 0.2) * 2;
       if (!best || bad < best.bad) best = { bad, at: [ox, y, oz], yaw };
     }

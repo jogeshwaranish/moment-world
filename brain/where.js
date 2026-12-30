@@ -13,9 +13,13 @@ const single = (w) => w.replace(/(ch|sh|x|ss)es$/, '$1').replace(/ies$/, 'y').re
 const bits = (s) => clean(s).split(/[ -]/).filter(Boolean).map(single);
 const ME = /^(?:me|i|myself|us|we|narrator|storyteller)$/;
 // Different words for the same scenery.
-const ALIKE = [['sea', 'ocean', 'lake', 'water', 'river', 'pond', 'waves', 'bay', 'beach', 'shore'], ['mountain', 'peak', 'summit', 'range'], ['hill', 'valley', 'field', 'meadow'], ['tree', 'forest', 'wood', 'pine', 'palm', 'oak'], ['city', 'skyline', 'building', 'town', 'street'], ['fire', 'campfire', 'bonfire', 'flame'], ['ground', 'grass', 'sand', 'floor', 'field', 'lawn', 'yard', 'snow'], ['cat', 'kitten', 'kitty'], ['dog', 'puppy', 'husky', 'pup'], ['screen', 'tv', 'television', 'game', 'movie', 'film', 'match'], ['kid', 'child', 'son', 'daughter', 'boy', 'girl', 'baby'], ['mom', 'mum', 'mother', 'mama', 'mommy'], ['dad', 'father', 'papa', 'daddy'], ['grandma', 'grandmother', 'granny', 'nana', 'nani', 'abuela', 'oma', 'halmoni'], ['grandpa', 'grandfather', 'granddad', 'abuelo', 'opa'], ['friend', 'buddy', 'boy', 'pal'], ['view', 'horizon', 'sunset', 'sunrise', 'sky', 'stars', 'moon', 'sun']];
+const ALIKE = [['sea', 'ocean', 'lake', 'water', 'river', 'pond', 'waves', 'bay', 'beach', 'shore'], ['mountain', 'peak', 'summit', 'range'], ['hill', 'valley', 'field', 'meadow'], ['tree', 'forest', 'wood', 'pine', 'palm', 'oak'], ['city', 'skyline', 'building', 'town', 'street'], ['fire', 'campfire', 'bonfire', 'flame'], ['ground', 'grass', 'sand', 'floor', 'field', 'lawn', 'yard', 'snow'], ['cat', 'kitten', 'kitty'], ['dog', 'puppy', 'husky', 'pup'], ['screen', 'tv', 'television', 'game', 'movie', 'film', 'match'], ['kid', 'child', 'son', 'daughter', 'boy', 'girl', 'baby'], ['mom', 'mum', 'mother', 'mama', 'mommy'], ['dad', 'father', 'papa', 'daddy'], ['grandma', 'grandmother', 'granny', 'nana', 'nani', 'abuela', 'oma', 'halmoni'], ['grandpa', 'grandfather', 'granddad', 'abuelo', 'opa'], ['friend', 'buddy', 'boy', 'pal'], ['view', 'horizon', 'sunset', 'sunrise', 'sky', 'stars', 'moon', 'sun', 'firework']];
 const alike = (a, b) => a === b || ALIKE.some((g) => g.includes(a) && g.includes(b));
-const SCENE = { peaks: 'mountain', hills: 'hill', water: 'water', trees: 'tree', city: 'city', ground: 'ground', grass: 'grass', fire: 'fire', tent: 'tent', dog: 'dog', cat: 'cat', birds: 'bird', lights: 'light', room: 'room', clouds: 'cloud', flowers: 'flower' };
+const SCENE = { peaks: 'mountain', hills: 'hill', water: 'water', trees: 'tree', city: 'city', ground: 'ground', grass: 'grass', fire: 'fire', tent: 'tent', dog: 'dog', cat: 'cat', birds: 'bird', lights: 'light', room: 'room', clouds: 'cloud', flowers: 'flower', fireworks: 'firework' };
+// The open back of a truck has many names. Alone, "the bed" is only that when there is no other bed.
+export const isDeck = (ref, beds) => { const r = clean(ref); return /\b(?:truck|pickup|pick-up|cargo) ?(?:bed|back)\b|\bbed of\b.*\b(?:truck|pickup|pick-up)\b|\btail ?gate\b|\bflatbed\b/.test(r) || (!beds && r === 'bed'); };
+// Up in the air, far above everything.
+export const isAloft = (where) => /\b(?:in|across|through|up in|into|against) (?:the |a )?(?:\w+ )?sky\b|\bhigh (?:above|up|over)\b|\bup in the air\b/i.test(String(where ?? ''));
 
 // How well a name fits a part, 0 to 100.
 export function fits(ref, part) {
@@ -60,7 +64,7 @@ export function read(where) {
   // "in the middle of", "at the edge of" and the like say which part of a thing.
   const flat = text.replace(/\b(?:on|in|at|to|by|near)?\s*(?:the\s+)?(?:very\s+)?(far left|far right|left|right|middle|center|centre|back|front|far|near|other|edge|end|top|foot|head)(?:[- ]?(?:hand)?[- ]?(?:side|end|corner|edge|part|half|seat))?\s+of\s+/g, (all, side, at, str) => {
     const t = all.trim(), gap = /^\s/.test(all) ? ' ' : '';
-    if (t === 'in the front of' && /^(?:the )?(?:\w+ )?(?:car|van|truck|bus|boat|room|class|classroom|hall|church|crowd|audience|line|queue)\b/.test(rest(all, at, str))) return `${gap}on @front `;
+    if (t === 'in the front of' && /^(?:the )?(?:\w+ )?(?:car|van|truck|pickup|bus|boat|room|class|classroom|hall|church|crowd|audience|line|queue)\b/.test(rest(all, at, str))) return `${gap}on @front `;
     if (/^in (?:the )?front of$/.test(t)) return all;
     // "Left of the couch" is next to it, "the left side of the couch" is on it.
     if (/^(?:(?:to|on|at|by|near) )?(?:the )?(?:left|right) of$/.test(t)) return `${gap}to the ${side} of `;

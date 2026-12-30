@@ -2,9 +2,9 @@
 // people for the couch, the drums for the singer they stand behind. Then each finds
 // its own best place.
 import { isThing } from '../src/things.js';
-import { facts, isScenery, isSmall, onSeat, onFloor, lying } from './place.js';
-import { scenery, coast, isAfloat } from './scenery.js';
-import { find } from './where.js';
+import { facts, isScenery, isSmall, onSeat, onFloor, onGate, lying } from './place.js';
+import { scenery, coast, isAfloat, lift } from './scenery.js';
+import { find, isAloft } from './where.js';
 import { ahead, toward, between, clamp, num, point, alive, isPet } from './measure.js';
 import { makeRoom } from './shift.js';
 
@@ -26,10 +26,12 @@ export function layOut(s, { raw, nearWindow }) {
   onStands(s, rels, raw);
   coast(s);
   s.platform = m.parts.find((p) => p.kind === 'dock') ?? null;
-  const far = m.parts.filter((p) => isScenery(p) || p.kind === 'room' || p === s.tent || facts(p).far), single = far.filter((p) => p.kind === 'trees' && isSingle(p) && !raw(p) && !s.inside), road = m.parts.find((p) => p.kind === 'road');
+  for (const p of m.parts) if (!p.kind && !raw(p) && isAloft(p.where) && !rels(p).some((r) => r.A && !isScenery(r.A) && ['on', 'in'].includes(r.how))) s.aloft.add(p);
+  for (const p of s.aloft) lift(s, p);
+  const far = m.parts.filter((p) => isScenery(p) || s.aloft.has(p) || p.kind === 'room' || p === s.tent || facts(p).far), single = far.filter((p) => p.kind === 'trees' && isSingle(p) && !raw(p) && !s.inside), road = m.parts.find((p) => p.kind === 'road');
   const flat = m.parts.filter((p) => facts(p).flat && !facts(p).platform && !facts(p).far), walls = m.parts.filter((p) => facts(p).wall !== undefined), hung = m.parts.filter((p) => facts(p).hang);
   const things = m.parts.filter((p) => !far.includes(p) && !flat.includes(p) && !walls.includes(p) && !hung.includes(p) && !alive(p) && !p.floats && !raw(p) && p !== s.platform);
-  const onTop = (p) => { const r = rels(p)[0], a = r?.A; return a && !tooBig(s, p, a) && ['on', 'in'].includes(r.how) && !alive(a) && !facts(a).flat && !facts(a).platform && !facts(a).far && !facts(p).seats && (s.topOf(a) || facts(a).seats); };
+  const onTop = (p) => { const r = rels(p)[0], a = r?.A; return a && !tooBig(s, p, a) && ['on', 'in'].includes(r.how) && !alive(a) && !facts(a).flat && !facts(a).platform && !facts(a).far && (!facts(p).seats || (facts(a).deck && fitsIn(s, p))) && (s.topOf(a) || facts(a).seats); };
   // A small thing that people gather around counts as furniture, unless it's on a table.
   const wanted = (p) => m.parts.some((q) => q !== p && rels(q).some((r) => r.A === p) && !isScenery(q) && (alive(q) || !isSmall(s.piece(q))));
   const small = things.filter((p) => onTop(p) || (isSmall(s.piece(p)) && !wanted(p)));
@@ -48,7 +50,7 @@ export function layOut(s, { raw, nearWindow }) {
     let left = [...large, ...folk].filter((p) => !s.has(p));
     for (const g of rowsOf(s, left, rels)) if (g.every((p) => !rels(p).some((r) => r.A && left.includes(r.A)))) inRows(s, g);
     left = left.filter((p) => !s.has(p));
-    const rank = (p) => (alive(p) ? 9 + (isPet(p) ? 1 : 0) + (rels(p).length ? 0 : 0.5) : p.kind === 'tent' ? 8 : rels(p).some((r) => r.how === 'wall') || (facts(p).wallSide && !rels(p).some((r) => r.A)) || p === s.focus ? 0 : facts(p).platform ? 0 : facts(p).lie ? 1 : ['sofa', 'bench', 'log', 'car', 'boat'].includes(p.kind) ? 2 : facts(p).around ? 3 : facts(p).seats ? 4 : 5);
+    const rank = (p) => (alive(p) ? 9 + (isPet(p) ? 1 : 0) + (rels(p).length ? 0 : 0.5) : p.kind === 'tent' ? 8 : rels(p).some((r) => r.how === 'wall') || (facts(p).wallSide && !rels(p).some((r) => r.A)) || p === s.focus ? 0 : facts(p).platform ? 0 : facts(p).lie ? 1 : ['sofa', 'bench', 'log', 'car', 'pickup', 'boat'].includes(p.kind) ? 2 : facts(p).around ? 3 : facts(p).seats ? 4 : 5);
     while (left.length) {
       const waits = (a, p) => a && a !== p && left.includes(a), ready = left.filter((p) => !rels(p).some((r) => waits(r.A, p) || waits(r.B, p)) && !(waits(s.targets.get(p)?.[0], p) && !alive(s.targets.get(p)[0]) && !rels(s.targets.get(p)[0]).some((r) => r.A === p))), p = (ready.length ? ready : left).reduce((a, b) => (rank(b) < rank(a) ? b : a));
       left = left.filter((q) => q !== p);
@@ -87,6 +89,12 @@ function grow(s, rels, raw) {
     if (['sofa', 'bench', 'log'].includes(a.kind)) s.set(a, 'seats', clamp(Math.max(Math.ceil(need), num(a.seats) ? a.seats : 2), 1, 7));
     if (['steps', 'dock', 'stage'].includes(a.kind) && need * 0.62 + 0.7 > (a.wide ?? 1.8)) s.set(a, 'wide', +(need * 0.62 + 0.7).toFixed(2));
     if (a.kind === 'bed' && on(a).filter((p) => lying(p.pose) || p.pose === 'sit' || !onSeat(p.pose)).length > 1) s.set(a, 'wide', Math.max(a.wide ?? 0, 1.7));
+    if (facts(a).deck) { // its tailgate comes down for whoever sits in the back
+      const back = new Set(m.parts.filter((p) => alive(p) && !raw(p) && rels(p).some((r) => r.A === a && (r.side === 'back' || r.how === 'on'))));
+      for (let more = true; more;) { more = false; for (const p of m.parts) if (alive(p) && !raw(p) && !back.has(p) && !rels(p).some((r) => r.A && !alive(r.A)) && rels(p).some((r) => ['beside', 'left', 'right'].includes(r.how) && back.has(r.A)) && (isPet(p) || onSeat(p.pose))) { back.add(p); more = true; } }
+      const sit = [...back].filter((p) => p.kind === 'person' && onGate(s, a, p.pose)).length, gate = Math.min(sit, 3);
+      s.set(a, 'gate', gate || undefined); s.set(a, 'back', Math.min(back.size - gate, 4) || undefined);
+    }
     if (a.kind === 'armchair' && n > 1) { s.set(a, 'kind', 'sofa'); s.set(a, 'seats', n); }
     if (a.kind === 'table' && !a.round && !s.groups.has(a)) { const l = m.parts.filter((p) => rels(p).some((r) => r.A === a && r.how === 'on')).length, side = Math.max(0, n - 2); s.set(a, 'wide', Math.max(a.wide ?? 1.3, side * 0.66 + 0.1, Math.min(1 + l * 0.07, 2.2))); }
   }
@@ -96,6 +104,8 @@ function tooBig(s, p, a) {
   const P = s.piece(p).size, A = s.piece(a).size, long = (v) => Math.max(v.max[0] - v.min[0], v.max[2] - v.min[2]), i = facts(p);
   return !facts(a).flat && !facts(a).platform && (long(P) > long(A) * 1.75 + 0.1 || (!i.screen && (i.wallSide || i.lie || i.around) && P.max[1] - P.min[1] > 0.65));
 }
+// A cooler or a stool rides along in the back of a truck, a couch doesn't.
+const fitsIn = (s, p) => { const { min, max } = s.piece(p).size; return Math.max(max[0] - min[0], max[2] - min[2]) < 0.75; };
 // A TV stands on its cabinet, hangs on the wall, or has its own stand.
 function onStands(s, rels, raw) {
   for (const p of s.parts) {
@@ -131,7 +141,7 @@ function inRows(s, group) {
 }
 // Where something goes on or along a road, which runs from left to right.
 function byRoad(s, p, r) {
-  const g = s.groups.get(p), i = g ? g.i - (g.n - 1) / 2 : 0, drives = ['car', 'bicycle', 'scooter'].includes(p.kind), { min, max } = s.piece(p).size, half = (s.parts.find((q) => q.kind === 'road')?.deep ?? 6) / 2, wide = Math.max(max[2] - min[2] + 1, p.kind === 'street lamp' ? 8 : 0);
+  const g = s.groups.get(p), i = g ? g.i - (g.n - 1) / 2 : 0, drives = ['car', 'pickup', 'bicycle', 'scooter'].includes(p.kind), { min, max } = s.piece(p).size, half = (s.parts.find((q) => q.kind === 'road')?.deep ?? 6) / 2, wide = Math.max(max[2] - min[2] + 1, p.kind === 'street lamp' ? 8 : 0);
   if (['on', 'in', 'at', 'middle'].includes(r.how) && (drives || alive(p) || !g)) return { how: 'spot', at: [i * 5, drives ? half / 2 - 0.1 : 0], yaw: drives ? 0 : undefined };
   return { how: 'spot', at: [i * wide + (g ? 0 : 1.5), -(half + 0.35 - min[0])], yaw: alive(p) ? undefined : -90, firm: 1.2 };
 }
@@ -160,7 +170,7 @@ function usual(s, p) {
 function setDown(s, p, rels) {
   const i = facts(p), road = rels.find((r) => r.A?.kind === 'road'), sea = rels.find((r) => r.A?.kind === 'water');
   if (sea && s.sea && isAfloat(s, p, s.sea.part)) return toWater(s, p, sea);
-  if (road || (!rels.length && !s.inside && ['car', 'street lamp', 'scooter', 'mailbox', 'sign'].includes(p.kind) && s.parts.some((q) => q.kind === 'road'))) return s.fit(p, [byRoad(s, p, road ?? { how: p.kind === 'car' || p.kind === 'scooter' ? 'on' : 'beside' })]);
+  if (road || (!rels.length && !s.inside && ['car', 'pickup', 'street lamp', 'scooter', 'mailbox', 'sign'].includes(p.kind) && s.parts.some((q) => q.kind === 'road'))) return s.fit(p, [byRoad(s, p, road ?? { how: ['car', 'pickup', 'scooter'].includes(p.kind) ? 'on' : 'beside' })]);
   const base = rels.find((r) => ['on', 'in', 'at', 'middle'].includes(r.how) && facts(r.A ?? {}).platform && s.has(r.A))?.A ?? sameBase(s, rels);
   let use = rels.filter((r) => r.A !== base && (!r.A || s.has(r.A)) && r.how !== 'faces').map((r) => {
     if (!r.A) return r;
@@ -209,7 +219,7 @@ function placeOne(s, p, rels) {
     return { ...r, A: all[0] ?? r.A };
   });
   const seats = (a) => a && !alive(a) && !isScenery(a) && facts(a).far === undefined && (!facts(a).flat || facts(a).platform);
-  const r = has.find((x) => seats(x.A) && PLACE.includes(x.how)), work = r && facts(r.A).seats && ['drive', 'ride', 'type'].includes(facts(r.A).seats[0].pose);
+  const r = has.find((x) => seats(x.A) && PLACE.includes(x.how)), work = r && facts(r.A).seats && !facts(r.A).deck && ['drive', 'ride', 'type'].includes(facts(r.A).seats[0].pose);
   // On a seat, in a bed, at a table. On a dock or a stage only those who sit take a seat.
   if (person && r && !(facts(r.A).platform && !onSeat(pose)) && !(['at', 'around'].includes(r.how) && facts(r.A).seats && !onSeat(pose) && !onFloor(pose) && !work) && s.slotsOf(r.A).length && s.seat(p, r, rels)) return;
   // The same seat as the person they are next to.
@@ -230,12 +240,12 @@ function placeOne(s, p, rels) {
     if (bed && s.seat(p, { how: 'on', A: bed }, rels)) return;
   }
   if (!person && r && facts(r.A).seats && !facts(r.A).platform) { // a dog on the couch or the bed
-    const A = s.piece(r.A), free = s.free(r.A).filter((t) => !t.lie), top = facts(r.A).lie ? facts(r.A).lie[0].at[1] : null;
+    const by_ = rels.find((x) => x !== r && s.sits.get(x.A)?.a === r.A), open = facts(r.A).deck && (r.side === 'back' || !by_ || s.sits.get(by_.A).slot.open), A = s.piece(r.A), free = s.free(r.A).filter((t) => !t.lie && (!facts(r.A).deck || (open ? t.floor : !t.open))), top = facts(r.A).lie ? facts(r.A).lie[0].at[1] : null;
     if (free.length || top) {
       const by = rels.find((x) => x !== r && s.sits.get(x.A)), n = by && s.sits.get(by.A).slot, slot = top ? null : free.sort((a, b) => (n ? Math.hypot(a.x - n.x, a.z - n.z) - Math.hypot(b.x - n.x, b.z - n.z) : 0))[0], q = A.spot(0.55, 0, 0.22), [x, y, z] = slot ? [slot.x, slot.y, slot.z] : [q[0], A.at[1] + top, q[2]];
-      if (pose === 'walk' || pose === 'stand') s.set(p, 'pose', 'lie');
+      if ((pose === 'walk' || pose === 'stand') && !slot?.floor) s.set(p, 'pose', 'lie');
       if (slot) s.take(r.A, slot, p);
-      return s.put(p, [x, y, z], top ? A.yaw + 180 : p.pose === 'sit' ? A.yaw : A.yaw + 90);
+      return s.put(p, [x, y, z], top || (slot.floor && p.pose !== 'lie' && p.pose !== 'sleep') ? A.yaw + 180 : p.pose === 'sit' ? A.yaw : A.yaw + 90);
     }
   }
   if (person && onSeat(p.pose)) s.set(p, 'pose', 'sit-cross');
@@ -275,6 +285,12 @@ function turnIn(s) {
 // ---------- rugs, windows, walls and small things ----------
 function layDown(s, p, rels) {
   const r = rels.find((x) => x.A && s.has(x.A)), a = r?.A, on = s.people.filter((q) => s.has(q) && (s.rels.get(q) ?? []).some((x) => x.A === p)), sofa = s.parts.find((q) => ['sofa', 'armchair'].includes(q.kind) && s.has(q)), P = s.piece(p);
+  const load = rels.find((x) => x.A && s.has(x.A) && facts(x.A).deck && ['on', 'in', 'at', 'middle'].includes(x.how));
+  if (load) { // spread out in the back of a truck, between its sides
+    const { x, y, z } = facts(load.A).top, A = s.piece(load.A);
+    for (const [k, l] of [['wide', z], ['deep', x]]) s.set(p, k, +Math.min(num(p[k]) ? p[k] : 9, l[1] - l[0]).toFixed(2));
+    return s.put(p, A.spot((x[0] + x[1]) / 2, y, 0), A.yaw);
+  }
   let c = s.heart, yaw = 90;
   if (on.length) { c = [0, 2].map((k) => on.reduce((n, q) => n + q.at[k], 0) / on.length); yaw = s.piece(on[0]).yaw; } else if (a && alive(a)) { const A = s.piece(a); c = [A.middle[0], A.middle[2]]; yaw = A.yaw; } else if (a ?? sofa) { const A = s.piece(a ?? sofa), [fx, fz] = ahead(A.yaw), b = A.rect(), off = ['under', 'middle', 'on'].includes(r?.how) || facts(a ?? sofa).around ? 0 : b.hx + P.size.max[0] - 0.3; yaw = A.yaw; c = [b.x + fx * off, b.z + fz * off]; }
   yaw = Math.round(yaw / 90) * 90;

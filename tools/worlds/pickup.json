@@ -1,0 +1,118 @@
+{
+ "title": "Moving day",
+ "feeling": "ready",
+ "light": {
+  "time": "day"
+ },
+ "music": {
+  "mood": "joyful"
+ },
+ "place": "outside",
+ "camera": {
+  "shows": [
+   "me",
+   "Sam"
+  ]
+ },
+ "expect": [
+  {
+   "part": "me",
+   "on": "the truck",
+   "above": 0.2
+  },
+  {
+   "part": "Sam",
+   "on": "the truck",
+   "above": 0.7
+  },
+  {
+   "part": "Biscuit",
+   "on": "the truck",
+   "above": 0.7
+  },
+  {
+   "part": "boxes 1",
+   "on": "the truck",
+   "above": 0.7
+  },
+  {
+   "part": "boxes 2",
+   "on": "the truck",
+   "above": 0.7
+  },
+  {
+   "part": "Aunt Jo",
+   "below": 0.1
+  }
+ ],
+ "parts": [
+  {
+   "name": "the street",
+   "kind": "road"
+  },
+  {
+   "name": "grass",
+   "kind": "ground",
+   "color": "#7f9a5b"
+  },
+  {
+   "name": "the truck",
+   "kind": "pickup",
+   "color": "#a8443a",
+   "where": "on the street"
+  },
+  {
+   "name": "me",
+   "kind": "person",
+   "isUser": true,
+   "pose": "drive",
+   "where": "in the truck",
+   "lookAt": "ahead",
+   "looks": {
+    "skin": "#8d5a3a",
+    "hair": "curly",
+    "hairColor": "#17110f",
+    "mood": "smile"
+   }
+  },
+  {
+   "name": "Sam",
+   "kind": "person",
+   "pose": "cheer",
+   "where": "standing in the back of the truck",
+   "looks": {
+    "skin": "#f1c9a5",
+    "hair": "short",
+    "hairColor": "#a4532a",
+    "mood": "laugh"
+   }
+  },
+  {
+   "name": "Aunt Jo",
+   "kind": "person",
+   "pose": "wave",
+   "where": "next to the truck",
+   "lookAt": "me",
+   "looks": {
+    "skin": "#c68e62",
+    "hair": "bun",
+    "hairColor": "#a9a6a2",
+    "mood": "smile"
+   }
+  },
+  {
+   "name": "Biscuit",
+   "kind": "dog",
+   "breed": "golden",
+   "pose": "sit",
+   "where": "in the back of the truck"
+  },
+  {
+   "name": "boxes",
+   "kind": "cardboard box",
+   "count": 2,
+   "where": "in the truck bed"
+  }
+ ],
+ "shots": []
+}

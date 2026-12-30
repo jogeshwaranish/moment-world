@@ -90,14 +90,15 @@ const orbit = (at, look, a, k = 1, up = 0) => { const d = sub(at, look), c = Mat
 
 // The views worth showing, each as a direction and how wide it is. What the AI
 // named, or what someone is looking at, has to be in the picture.
-const watching = (s, p) => (s.eyes.get(p) ?? []).some((t) => Array.isArray(t) || (t && isScenery(t) && t.kind !== 'fire'));
+const watching = (s, p) => (s.eyes.get(p) ?? []).some((t) => Array.isArray(t) || (t && (isScenery(t) || s.aloft.has(t)) && t.kind !== 'fire'));
 function views(s, cam) {
   if (s.inside) return [];
-  const named = list(cam.shows).filter((w) => typeof w === 'string').map((w) => find(w, s.parts)).filter(Boolean), eyes = [...s.eyes.values()].flat(), half = { peaks: 66, hills: 66, water: 62, city: 44, trees: 40 }, out = [];
+  const named = list(cam.shows).filter((w) => typeof w === 'string').map((w) => find(w, s.parts)).filter(Boolean), eyes = [...s.eyes.values()].flat(), half = { peaks: 66, hills: 66, water: 62, city: 44, trees: 40, fireworks: 26 }, out = [];
   for (const p of s.parts) {
+    if (s.aloft.has(p)) { out.push({ yaw: deg(Math.atan2(-p.at[0], -p.at[2])), half: 16, high: 20, weight: named.includes(p) || eyes.includes(p) ? 1.3 : 0.2 }); continue; }
     if (!half[p.kind] || p.added || (p.kind === 'trees' && !named.includes(p))) continue;
     const around = /around|everywhere/.test(p.where ?? '') && p.kind !== 'water', t = s.far(p); if (!t || (p.kind === 'water' && s.sea?.aboard)) continue;
-    out.push({ yaw: deg(Math.atan2(-t[0], -t[2])), half: around ? 180 : half[p.kind], high: p.kind === 'peaks' ? 15 : p.kind === 'city' ? 11 : 7, weight: named.includes(p) || eyes.includes(p) ? 1.2 : around ? 0 : 0.3 });
+    out.push({ yaw: deg(Math.atan2(-t[0], -t[2])), half: around ? 180 : half[p.kind], high: p.kind === 'fireworks' ? 21 : p.kind === 'peaks' ? 15 : p.kind === 'city' ? 11 : 7, weight: named.includes(p) || eyes.includes(p) ? (p.kind === 'fireworks' ? 1.35 : 1.2) : around ? 0 : 0.3 });
   }
   if (eyes.some(Array.isArray)) out.push({ yaw: 0, half: 55, weight: 1.1 });
   if (['sunset', 'sunrise'].includes(s.m.light.time)) out.push({ yaw: s.m.light.time === 'sunset' ? (s.m.light.sunAngle ?? 25) : -(s.m.light.sunAngle ?? 25), half: 30, weight: 0.4 });
@@ -111,6 +112,8 @@ export function film(s, { said } = {}) {
   if (mine && list(m.shots).every((t) => point(t?.at) && point(t.look))) return;
   const blocks = s.done.filter((o) => !facts(o.part).flat && !isScenery(o.part)), named = (v) => list(v).flatMap((w) => { if (typeof w !== 'string') return []; const c = clean(w); if (/^(us|everyone|everybody|all|we|both|group|people|family)$/.test(c)) return folk; const p = find(w, s.parts); return p && s.has(p) && !facts(p).flat ? [p] : []; }).filter((p, i, l) => l.indexOf(p) === i);
   s.tents = m.parts.filter((p) => p.kind === 'tent' && p !== s.tent && s.has(p)).map((p) => s.piece(p).rect(0.25));
+  // Nor does it film from the cab of a truck, unless that is where they are.
+  for (const p of m.parts) if (facts(p).deck && s.has(p) && !folk.some((q) => s.sits.get(q)?.a === p && !s.sits.get(q).slot.open)) { const P = s.piece(p), [a, b] = facts(p).cab, k = (a + b) / 2, r = P.rect(0.12); s.tents.push({ ...r, x: P.at[0] + k * r.c, z: P.at[2] - k * r.s, hx: (b - a) / 2 + 0.12 }); }
   s.vistas = views(s, cam);
   s.turnsHead = new Map(folk.filter((p) => p.pose === 'hug' || (watching(s, p) && !folk.some((q) => q !== p && q.kind === 'person' && Math.hypot(q.at[0] - p.at[0], q.at[2] - p.at[2]) < 2.4))).map((p) => [p, 40]));
   let show = named(cam.shows);

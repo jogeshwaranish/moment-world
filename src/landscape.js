@@ -308,6 +308,46 @@ export function birds(part, ctx) {
   return g;
 }
 
+// Bursts of sparks, again and again: one flies up, opens into a ball of streaks, then
+// hangs, falls and fades. Each spark is a sphere stretched along the way it flies.
+const RISE = 0.9, BLOOM = 2.6;
+export function fireworks(part, ctx) {
+  const g = new THREE.Group(), n = Math.round(THREE.MathUtils.clamp(part.count ?? 5, 1, 9)), sparks = 150, colors = part.colors?.length ? part.colors : ['#ff6a5c', '#ffd166', '#7fd8ff', '#c79bff', '#fff0c8', '#8fe59a'], wide = part.wide ?? 46, high = part.high ?? 9, far = part.size ?? 12;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), way = new THREE.Vector3(), size = new THREE.Vector3(), gone = new THREE.Matrix4().makeScale(0, 0, 0);
+  const all = Array.from({ length: n }, (_, i) => {
+    const mesh = quiet(new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshBasicMaterial({ fog: false }), sparks));
+    mesh.frustumCulled = false; g.add(mesh);
+    return { mesh, every: 4.4 + (i % 3) * 0.5, off: (i / n) * 4.7 + 1.1, round: null };
+  });
+  // Every round opens somewhere else, in another colour.
+  const renew = (b, i, round) => {
+    const rnd = random(i * 131 + round * 17 + 5), color = C(colors[(i + round * 2) % colors.length]);
+    Object.assign(b, { round, color, x: ((i + 0.5) / n - 0.5) * wide + (rnd() - 0.5) * 5, y: (rnd() - 0.5) * high, z: (rnd() - 0.5) * 10, r: far * (0.75 + rnd() * 0.45) });
+    b.ways = Array.from({ length: sparks }, (_, k) => { const y = 1 - (2 * (k + 0.5)) / sparks, a = k * 2.399963 + rnd(), s = Math.sqrt(1 - y * y), v = 0.86 + rnd() * 0.2; return [Math.cos(a) * s * v, y * v, Math.sin(a) * s * v, rnd()]; });
+  };
+  ctx.moves.push((t) => all.forEach((b, i) => {
+    const time = t + b.off, round = Math.floor(time / b.every), s = time - round * b.every;
+    if (round !== b.round) renew(b, i, round);
+    const open = s - RISE, k = open / BLOOM;
+    b.mesh.visible = k < 1;
+    if (k >= 1) return;
+    b.mesh.material.color.copy(b.color).multiplyScalar(open < 0 ? 1.8 : 1.7 + 2.4 * Math.exp(-open * 2));
+    b.ways.forEach(([x, y, z, late], j) => {
+      if (open < 0) { // a short tail on its way up
+        if (j > 6) return b.mesh.setMatrixAt(j, gone);
+        const p = Math.max(0, s - j * 0.035) / RISE, w = 0.34 * (1 - j / 8);
+        return b.mesh.setMatrixAt(j, m.makeScale(w, w * 2.4, w).setPosition(b.x, b.y - (1 - p) ** 2 * 22, b.z));
+      }
+      const out = b.r * (1 - Math.exp(-open * 2.3)), speed = b.r * 2.3 * Math.exp(-open * 2.3), fall = 0.55 * open * open, end = Math.max(0, 1 - Math.max(0, k - 0.5 - late * 0.2) / 0.32), glint = k > 0.55 ? 0.65 + 0.35 * Math.sin(t * 24 + late * 40) : 1, w = 0.3 * end * glint;
+      way.set(x * speed, y * speed - 1.1 * open, z * speed); at.set(b.x + x * out, b.y + y * out - fall, b.z + z * out);
+      const l = way.length(); q.setFromUnitVectors(up, way.normalize());
+      b.mesh.setMatrixAt(j, m.compose(at, q, size.set(w, w + Math.max(Math.min(l * 0.18, 3.6), 1.1) * end, w)));
+    });
+    b.mesh.instanceMatrix.needsUpdate = true;
+  }));
+  return g;
+}
+
 // Little spheres that rise and fade, for steam or dust in the light.
 export function specks(part, ctx) {
   const rnd = random(part.seed ?? 1), count = part.count ?? 20, area = part.area ?? [1, 1, 1];

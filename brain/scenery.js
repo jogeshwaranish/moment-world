@@ -48,7 +48,7 @@ export function scenery(s) {
     const anchor = (s.rels.get(p) ?? []).find((r) => r.A && s.has(r.A)), turn = a === 'around' ? 0 : a;
     if (p.kind === 'ground') { set(p, { size: s.inside ? [120, 120] : [110, 110], at: s.inside ? [0, -0.14, 0] : [0, 0, 0], flat: 9, bumps: 0.4 }); if (sea) s.set(p, 'shore', { way: shore.way, off: shore.off }); } else if (p.kind === 'peaks' && !p.list) set(p, { turn: [0, turn, 0], list: Array.from({ length: a === 'around' ? 13 : 8 }, (_, i, l = a === 'around' ? 13 : 8) => { const t = a === 'around' ? (i / l) * 360 : (i - (l - 1) / 2) * 19 + rnd() * 6, far = 140 + rnd() * 70; return { at: spin([0, -6, -far], t), wide: Math.round(80 + rnd() * 50), high: Math.round(42 + rnd() * 40), seed: 2 + i * 3, snow: p.snow ?? 0.45 }; }) });
     else if (p.kind === 'hills' && !p.list) set(p, { turn: [0, turn, 0], list: Array.from({ length: a === 'around' ? 12 : 7 }, (_, i, l = a === 'around' ? 12 : 7) => { const t = a === 'around' ? (i / l) * 360 : (i - (l - 1) / 2) * 23 + rnd() * 8, far = (s.shore && !s.shore.all ? 95 : 62) + rnd() * 50, wide = 55 + rnd() * 45; return { at: spin([0, -1.5, -far], t), wide: Math.round(wide), high: Math.round(7 + rnd() * 10), deep: Math.round(wide * 0.8) }; }) });
-    else if (p.kind === 'city' && !p.from) { const low = /below|down|under/.test(w) || /below|rooftop|high floor/.test(String(p.name)) ? -24 : 0; set(p, { turn: [0, turn, 0], from: [-58, low, -98], to: [58, low, -(30 + near)], count: p.count ?? 60 }); } else if (p.kind === 'clouds' && !p.from) { const low = /below|under/.test(w); set(p, { from: low ? [-150, -20, -190] : [-130, 32, -190], to: low ? [150, -14, 40] : [130, 56, -80], count: low ? 110 : 16 }); } else if (p.kind === 'birds' && !p.at) set(p, { at: spin([-5, 9, -26], turn) });
+    else if (p.kind === 'city' && !p.from) { const low = /below|down|under/.test(w) || /below|rooftop|high floor/.test(String(p.name)) ? -24 : 0; set(p, { turn: [0, turn, 0], from: [-58, low, -98], to: [58, low, -(30 + near)], count: p.count ?? 60 }); } else if (p.kind === 'clouds' && !p.from) { const low = /below|under/.test(w); set(p, { from: low ? [-150, -20, -190] : [-130, 32, -190], to: low ? [150, -14, 40] : [130, 56, -80], count: low ? 110 : 16 }); } else if (p.kind === 'birds' && !p.at) set(p, { at: spin([-5, 9, -26], turn) }); else if (p.kind === 'fireworks' && !p.at) set(p, { at: spin(s.inside ? [0, 15, -(near + 62)] : [0, 23, -76], turn) });
     else if (p.kind === 'trees' && !p.list && !p.scatter && !s.has(p)) {
       const n = Number(p.count) || (/forest|woods|jungle/.test(`${p.name} ${w}`) ? 90 : 34), size = p.style === 'palm' ? [4, 6.5] : p.style === 'pine' || p.style === 'snowy' ? [4.5, 8] : [3.4, 6], land = s.shore && !s.shore.all;
       if (s.inside) set(p, { scatter: { count: Math.min(n, 60), ...box([-26, -44], [26, -(near + 3)], turn), size } });
@@ -63,10 +63,16 @@ export function scenery(s) {
   }
   if (m.weather && s.inside && !m.weather.area && ['snow', 'rain', 'petals', 'leaves', 'fireflies'].includes(m.weather.kind)) { const c = spin([0, 0, -(near + 5)], side); s.setOn(m.weather, 'area', { from: [c[0] - 9, 0, c[2] - 6], to: [c[0] + 9, 8, c[2] + 6].map((v, i) => (i === 2 ? c[2] + 3.4 : v)) }); }
 }
+// A kite, a balloon or a moon the AI built itself, when the words put it in the sky:
+// further away the larger it is, so that it always looks about as big.
+export function lift(s, p) {
+  const { min, max } = s.piece(p).size, far = Math.min(Math.max(Math.hypot(...max.map((v, i) => v - min[i])) * 8, 13), 75), a = s.inside ? windowSide(s) : way(said(p), 0), n = [...s.aloft].indexOf(p), at = spin([(n % 2 ? -1 : 1) * Math.ceil(n / 2) * far * 0.22, 1.5 + far * 0.3, -far], a === 'around' ? 0 : a);
+  s.set(p, 'at', at); s.set(p, 'turn', [0, +(a === 'around' ? -90 : a - 90).toFixed(1), 0]);
+}
 // Where to look for something far away.
 export function farPoint(s, p) {
   if (p.kind === 'fire') return null;
-  const a = s.inside ? { back: 0, left: 90, right: -90, front: 180 }[firstWindow(s)] ?? 0 : way(said(p), 0), high = { water: -3, peaks: 14, hills: 4, city: 6, clouds: 40, birds: 22, trees: 5, lights: 2.4, grass: 0, flowers: 0, ground: 0 }[p.kind] ?? 3;
+  const a = s.inside ? { back: 0, left: 90, right: -90, front: 180 }[firstWindow(s)] ?? 0 : way(said(p), 0), high = { water: -3, peaks: 14, hills: 4, city: 6, clouds: 40, fireworks: 18, birds: 22, trees: 5, lights: 2.4, grass: 0, flowers: 0, ground: 0 }[p.kind] ?? 3;
   if (p.kind === 'lights' && p.from && p.to) return p.from.map((v, i) => (v + p.to[i]) / 2);
   return spin([0, high, -60], a === 'around' ? 0 : a);
 }
