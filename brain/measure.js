@@ -2,7 +2,8 @@
 // hits first, and what something would rest on. Each shape counts as a box or a
 // ball, turned the way it really is. Metres, y is up, and turns are in degrees.
 import * as THREE from 'three';
-import { info, isThing, grips, forget } from '../src/things.js';
+import { info, isThing, forget } from '../src/things.js';
+import { grips } from '../src/hands.js';
 import { POSES, reach } from '../src/person.js';
 import { spread, blocks } from '../src/landscape.js';
 

@@ -46,7 +46,7 @@ Each part is a person, an animal, a place, a ready-made thing, or something the 
 **A thing,** such as a lawnmower:
 
 1. Add it to `THINGS` in `src/things.js`. Build it from basic shapes, standing on y = 0 and facing +x, at its real size.
-2. Say what it can do: `seats` for where people sit or lie, `top` for a flat area that holds other things. With `deck`, its `top` carries people as well, like the back of a truck.
+2. Say what it can do: `seats` for where people sit or lie, `top` for a flat area that holds other things. With `deck`, its `top` carries people as well, like the back of a truck. If people carry it, say how they hold it in `GRIPS` in `src/hands.js`; without that it lies on an open palm.
 3. Add other words for it to `SAME` in the same file.
 4. Name it in `guide.md`, so the AI knows it exists.
 

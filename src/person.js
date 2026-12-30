@@ -3,7 +3,7 @@
 // stretch or snap. The figure faces +x and its right side is +z.
 import * as THREE from 'three';
 import { Limb, Puffs, material, ball, coat, glance, pulse, rad, lerp, GEO } from './shapes.js';
-import { grips } from './things.js';
+import { hand, grips, fit, PALM } from './hands.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -92,9 +92,19 @@ export function person(part, ctx) {
   if (!base) throw new Error(`Unknown pose "${part.pose}"`);
   const P = { ...base, ...part.adjust };
   // Something held decides where the hands go: both on a controller, one around a cup.
-  const holding = grips(part.holds), hold = {};
+  const holding = grips(part.holds), hold = {}, grip = {};
   const from = (v) => (P.lying ? [P.chest[0] - v[1], P.chest[1] + v[0], P.chest[2] + v[2]] : P.chest.map((c, i) => c + v[i]));
-  for (const h of holding) for (const s of ['R', 'L']) if (h[s]) { hold[s] = true; if (!part.adjust?.['hand' + s]) P['hand' + s] = from(h[s]); }
+  for (const h of holding) for (const s of ['R', 'L']) if (h[s]) { hold[s] = true; grip[s] = { ...h.hands[s], by: h.side }; if (!part.adjust?.['hand' + s]) P['hand' + s] = from(h[s]); }
+  // Older worlds have something of their own shapes in a hand. It stays where it is, and the hand closes around it.
+  const older = [['R', 'rightHolds', -0.012], ['L', 'leftHolds', 0.012]].filter(([, key]) => part[key]).map(([s, key, z]) => {
+    const { at = [0, 0, 0], ...thing } = part[key], h = ctx.build(thing, ctx), off = V(...at).add(V(0.045, 0.02, z)), box = new THREE.Box3();
+    h.traverse((o) => o.isMesh && !o.isInstancedMesh && box.expandByObject(o));
+    const own = !P.lying && fit(box, s);
+    if (!own) return [h, s, off];
+    hold[s] = true; grip[s] = own;
+    P['hand' + s] = off.add(V(PALM, 0, 0)).add(V(...P['hand' + s])).add(V(...own.wrist)).toArray();
+    return [h, s, own.palm.clone().negate()];
+  });
   const p = Object.fromEntries(Object.entries(P).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, V(...v)]));
   const me = part.isUser ? { ...ctx.me } : {};
   const w = { ...anyTop(part), ...part.top, ...(me.top && { color: me.top }) };
@@ -179,7 +189,7 @@ export function person(part, ctx) {
   const sleeve = (n, a, b, mat) => (puffy ? new Puffs(n, a, b, mat) : new Limb(a, b, mat));
   const limbs = {
     upR: puffy ? sleeve(4, 0.082, 0.074, top) : new Limb(0.056, 0.05, top), upL: puffy ? sleeve(4, 0.082, 0.074, top) : new Limb(0.056, 0.05, top),
-    loR: puffy ? sleeve(4, 0.072, 0.058, top) : new Limb(short ? 0.041 : 0.049, 0.04, short ? skin : top), loL: puffy ? sleeve(4, 0.072, 0.058, top) : new Limb(short ? 0.041 : 0.049, 0.04, short ? skin : top),
+    loR: puffy ? sleeve(4, 0.072, 0.058, top) : short ? new Limb(0.041, 0.035, skin) : new Limb(0.049, 0.04, top), loL: puffy ? sleeve(4, 0.072, 0.058, top) : short ? new Limb(0.041, 0.035, skin) : new Limb(0.049, 0.04, top),
     // A long dress falls over the legs of someone sitting down.
     ...Object.fromEntries(['R', 'L'].flatMap((s) => [
       ['th' + s, gown ? new Limb(0.108, 0.096, top) : new Limb(0.08, 0.064, seated && w.style === 'kurta' ? top : bottom)],
@@ -189,18 +199,12 @@ export function person(part, ctx) {
   const cuffs = {};
   for (const s of ['R', 'L']) {
     if (puffy) { cuffs['in' + s] = new Limb(0.052, 0.046, seam); g.add(cuffs['in' + s]); }
-    cuffs[s] = new Limb(0.043, 0.041, puffy || w.style === 'sweater' || w.style === 'hoodie' ? (puffy ? seam : trim) : short ? skin : top);
+    cuffs[s] = short ? new Limb(0.035, 0.034, skin) : new Limb(0.043, 0.041, puffy ? seam : w.style === 'sweater' || w.style === 'hoodie' ? trim : top);
     if (short) { const end = new Limb(0.062, 0.06, top); cuffs['sl' + s] = end; g.add(end); }
   }
-  const hand = () => {
-    const h = new THREE.Group();
-    h.add(ball([0.082, 0.05, 0.078], skin));
-    for (const [z, l] of [[-0.027, 0.052], [-0.009, 0.06], [0.009, 0.058], [0.027, 0.048]]) h.add(new Limb(0.0125, 0.011, skin).span(V(0.022, 0, z), V(0.022 + l, -0.01, z * 1.12)));
-    return h;
-  };
-  const hands = { R: hand(), L: hand() };
-  hands.R.add(new Limb(0.014, 0.012, skin).span(V(-0.01, 0, -0.034), V(0.03, -0.012, -0.056)));
-  hands.L.add(new Limb(0.014, 0.012, skin).span(V(-0.01, 0, 0.034), V(0.03, -0.012, 0.056)));
+  const hands = { R: hand(1, skin, grip.R), L: hand(-1, skin, grip.L) }, ahead = V(1, 0, 0);
+  // Lying down, everything they hold turns with them.
+  if (P.lying) for (const { turn } of Object.values(grip)) turn?.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2));
   g.add(neck, hands.R, hands.L, cuffs.R, cuffs.L, ...Object.values(limbs));
 
   // ----- head -----
@@ -274,11 +278,11 @@ export function person(part, ctx) {
   g.add(head);
 
   // ----- things held -----
-  const held = [];
-  for (const [s, key] of [['R', 'rightHolds'], ['L', 'leftHolds']]) if (part[key]) { const h = ctx.build(part[key], ctx); g.add(h); held.push([h, s, V(...(part[key].at ?? [0, 0, 0])).add(V(0.045, 0.02, s === 'L' ? 0.012 : -0.012))]); }
-  for (const { thing, side, at, turn: how, from: place, size: big } of holding) {
-    const h = ctx.build({ ...thing, name: undefined, at: undefined, turn: how, scale: thing.scale ?? big }, ctx);
-    if (P.lying) { const w = new THREE.Group(); w.rotation.z = Math.PI / 2; w.add(h); const g2 = new THREE.Group(); g2.add(w); g.add(g2); held.push([g2, side, V(-at[1], at[0], at[2])]); } else { g.add(h); held.push([h, place === 'chest' ? 'chest' : side, V(...at)]); }
+  const held = [...older];
+  for (const [h] of older) g.add(h);
+  for (const { thing, side, at, turn: how, scale } of holding) {
+    const h = ctx.build({ ...thing, name: undefined, at: undefined, turn: how, scale }, ctx);
+    if (P.lying) { const w = new THREE.Group(); w.rotation.z = Math.PI / 2; w.add(h); const g2 = new THREE.Group(); g2.add(w); g.add(g2); held.push([g2, side, V(-at[1], at[0], at[2])]); } else { g.add(h); held.push([h, side, V(...at)]); }
   }
 
   const gaze = { first: [0, 0], then: [0, 0], hold: [6, 5], ease: 1.6, offset: 0, ...part.look };
@@ -317,10 +321,14 @@ export function person(part, ctx) {
     for (const [s, sign] of [['R', 1], ['L', -1]]) {
       let target = p['hand' + s].clone();
       const swing = Math.sin(beat + (sign > 0 ? Math.PI : 0)) * stride;
-      if (P.groove) { target.y += Math.sin(t * 4.4 + sign) * 0.04; target.z += Math.sin(t * 2.2) * 0.03; }
+      // Two hands on one thing move together. One on the neck of a guitar moves with the body.
+      const closed = grip[s]?.turn, by = closed && grip[s].by;
+      if (by === 'chest') target.add(chest).sub(p.chest); else if (P.groove) { target.y += Math.sin(t * 4.4 + (by === 'both' ? 0 : sign)) * 0.04; target.z += Math.sin(t * 2.2) * 0.03; }
       if (going && !hold[s]) { target.x += swing * 0.95; target.y += Math.abs(swing) * 0.3 + (P.moving === 2 ? 0.22 : 0); target.x += P.moving === 2 ? 0.12 : 0; }
       if (part.pose === 'wave' && sign > 0) target.z += Math.sin(t * 7) * 0.09;
       target.y += breath * 0.004;
+      // A loose hand is on the strings, and strums.
+      if (grip[s] && !closed) target.y += (0.015 + Math.sin((t / 0.6) * Math.PI * 2) * 0.03) * glance(t, [2, 9], 1.2);
       // A hand can rest on something else in the scene and stroke it.
       const on = part[sign > 0 ? 'rightHandOn' : 'leftHandOn'];
       let pat = 0;
@@ -335,16 +343,17 @@ export function person(part, ctx) {
       const shoulder = torso.localToWorldish(V(0, L - 0.115, (puffy ? 0.178 : 0.152) * sign));
       const [e, h] = reach(shoulder, target, ARM, p['elbow' + s]);
       const arm = h.clone().sub(e).normalize();
-      const wrist = h.clone().addScaledVector(arm, -0.012);
+      const wrist = h.clone().addScaledVector(arm, closed ? -0.035 : -0.012);
       limbs['up' + s].span(shoulder, e);
       limbs['lo' + s].span(e, puffy ? h.clone().addScaledVector(arm, -0.03) : wrist);
       if (puffy) cuffs['in' + s].span(shoulder, e);
-      cuffs[s].span(h.clone().addScaledVector(arm, -0.035), h);
+      cuffs[s].span(h.clone().addScaledVector(arm, closed ? -0.052 : -0.035), closed ? h.clone().addScaledVector(arm, -0.017) : h);
       if (short) cuffs['sl' + s].span(shoulder, shoulder.clone().lerp(e, 0.55));
-      const flatHand = hands[s];
-      flatHand.position.copy(h).addScaledVector(arm, 0.038);
-      flatHand.quaternion.setFromUnitVectors(V(1, 0, 0), arm);
-      if (on) flatHand.quaternion.slerp(q.setFromUnitVectors(V(1, 0, 0), V(arm.x, arm.y - 0.35, arm.z).normalize()), 0.8);
+      // A hand that holds something is turned the way the thing needs it, others follow the arm.
+      const own = hands[s];
+      if (closed) own.quaternion.copy(closed); else own.quaternion.setFromUnitVectors(ahead, arm);
+      own.position.copy(ahead).multiplyScalar(PALM).applyQuaternion(own.quaternion).add(h);
+      if (on) own.quaternion.slerp(q.setFromUnitVectors(ahead, V(arm.x, arm.y - 0.35, arm.z).normalize()), 0.8);
 
       const foot = p['foot' + s].clone();
       if (going) { foot.x -= swing * 1.15; foot.y += Math.max(0, Math.cos(beat + (sign > 0 ? Math.PI : 0))) * 0.09 * going; }
