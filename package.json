@@ -1,6 +1,7 @@
 {
   "name": "moment-world",
   "version": "0.1.0",
+  "description": "Describe a moment and step inside it: a small 3D world built live from basic shapes.",
   "private": true,
   "type": "module",
   "scripts": {
